@@ -1,0 +1,13 @@
+// Bakes the letter boards: story boards and 40 Runway boards a language, each with 1 to 4 solutions.
+import fs from 'fs'; import { rng } from '../game/src/board.js'; import { near, placements, solve } from '../game/src/letter.js'; import { DRESSES, BASE } from '../game/data/words.js';
+const own = (g, l) => [BASE[g][l], ...DRESSES.filter(d => d.girl === g).flatMap(d => d.words.map(x => x[l]))];
+function make(r, w, h, g, l) {
+  const n = w * h, nb = near(w, h), pool = own(g, l), t = Array(n).fill(null), used = [], cells = new Set([...t.keys()]);
+  while (cells.size) { let c = [...cells].sort((a, b) => nb[a].filter(j => cells.has(j)).length - nb[b].filter(j => cells.has(j)).length + (r() - .5) * .5)[0]; const path = [c]; cells.delete(c); const len = r.pick([2, 3, 3, 4, 4]); while (path.length < len) { const o = nb[path.at(-1)].filter(j => cells.has(j)); if (!o.length) break; c = r.pick(o); path.push(c); cells.delete(c); } const c2 = pool.filter(p => p.length === path.length); if (!c2.length) return null; const again = used.filter(p => p.length === path.length); const word = again.length && r() < .35 ? r.pick(again) : r.pick(c2); if (r() < .5) path.reverse(); word.forEach((p, k) => { t[path[k]] = p; }); used.push(word); }
+  const words = [...new Map(used.map(x => [x.join(), x])).values()].sort((a, b) => b.length - a.length); if (words.length < 3) return null; return { w, h, g, t, words };
+}
+function stuck(L, r, tries = 60) { const P = placements(L); let s = 0; for (let q = 0; q < tries; q++) { let m = 0; for (;;) { const c = P.filter(p => !(p.mask & m)); if (!c.length) break; m |= r.pick(c).mask; } if (m !== (1 << L.t.length) - 1) s++; } return s / tries; }
+function get(r, w, h, g, l, lo) { for (let q = 0; q < 60000; q++) { const L = make(r, w, h, g, l); if (!L) continue; const n = solve(L, 0, 5).length; if (n < 1 || n > 4) continue; const s = stuck(L, r); if (s >= lo && s < .97) return { ...L, stuck: +s.toFixed(2) }; } throw Error('no board'); }
+const out = { story: {}, bank: {} };
+for (const l of ['ja', 'en']) { const r = rng(l === 'ja' ? 41 : 97); out.story[l] = { s4: get(r, 4, 3, 0, l, .5), s11: get(r, 4, 4, 2, l, .65), s16: get(r, 5, 4, 1, l, .75) }; out.bank[l] = Array.from({ length: 40 }, (_, i) => get(r, i % 2 ? 5 : 4, i % 2 ? 4 : 3, i % 3, l, i % 2 ? .65 : .5)); }
+fs.writeFileSync('game/data/letters.js', '// Made by tools/make-letters.mjs. t: tiles in rows; words: the list shown; g: whose voice reads it.\nexport default ' + JSON.stringify(out) + ';\n'); const a = [...out.bank.ja, ...out.bank.en]; console.log('boards', a.length + 6, 'mean stuck', (a.reduce((s, x) => s + x.stuck, 0) / a.length).toFixed(2));

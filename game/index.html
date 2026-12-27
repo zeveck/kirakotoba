@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<script>(function () {
+  'use strict';
+  var KEY = 'kirakotoba-load-tries', TRIES = 3;
+  var own = function (url) { try { return new URL(url, location.href).origin === location.origin; } catch (e) { return false; } };
+  var later = function (n) { return new Promise(function (r) { setTimeout(r, 500 * n); }); };
+
+  // ---------------------------------------------------------------- fetch
+  if (window.fetch) {
+    var ask = window.fetch.bind(window);
+    window.fetch = function (what, opts) {
+      var url = typeof what === 'string' || what instanceof URL ? String(what) : what && what.url;
+      var method = ((opts && opts.method) || (what && what.method) || 'GET').toUpperCase();
+      if (!own(url) || method !== 'GET') return ask(what, opts);
+      var n = 0;
+      var go = function () {
+        var again = function () { n++; return later(n).then(go); };
+        return ask(what && what.clone ? what.clone() : what, opts).then(
+          function (r) { return r.status >= 500 && n < TRIES ? again() : r; },
+          function (e) { if (n < TRIES && !(e && e.name === 'AbortError')) return again(); throw e; });
+      };
+      return go();
+    };
+  }
+
+  // ---------------------------------------------------------------- pictures
+  // At its own element a capturing listener runs before onerror and the game's own listeners, so a retry
+  // is made before the game hears of the failure, and the game only hears of the last one.
+  var img = window.HTMLImageElement && Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  if (img && img.set) {
+    Object.defineProperty(HTMLImageElement.prototype, 'src', {
+      configurable: true, enumerable: img.enumerable, get: img.get,
+      set: function (v) {
+        var el = this, url = String(v);
+        if (!own(url) || /^(data|blob):/.test(url)) { el.__retry = null; return img.set.call(el, v); }
+        el.__retry = { url: url, n: 0 };
+        if (!el.__retryOn) {
+          el.__retryOn = true;
+          el.addEventListener('error', function (e) {
+            var r = el.__retry;
+            if (!r || r.n >= TRIES) return;
+            e.stopImmediatePropagation();
+            r.n++;
+            var n = r.n;
+            setTimeout(function () { if (el.__retry === r) img.set.call(el, r.url + (r.url.indexOf('?') < 0 ? '?' : '&') + 'retry=' + n); }, 500 * n);
+          }, true);
+        }
+        return img.set.call(el, v);
+      },
+    });
+  }
+
+  // ---------------------------------------------------------------- code
+  var done = false;
+  // how far this load got: the game's own files that arrived (a load that got further than the last one
+  // starts its count of tries again, so a long chain of modules can arrive a link at a time)
+  function arrived() {
+    try {
+      return performance.getEntriesByType('resource').filter(function (e) {
+        return own(e.name) && (e.responseStatus === undefined ? e.decodedBodySize > 0 : e.responseStatus > 0 && e.responseStatus < 400);
+      }).length;
+    } catch (e) { return 0; }
+  }
+  function failed() {
+    if (done) return;
+    done = true;
+    var st = null;
+    try { st = JSON.parse(sessionStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* can't count, so never loop */ }
+    // the count is for this run of reloads: one that ended a minute ago (the game got going) starts afresh
+    if (st && !(Date.now() - (st.at || 0) < 60000)) st = {};
+    if (st) {
+      st.at = Date.now();
+      var got = arrived();
+      if (got > (st.best || 0)) { st.best = got; st.tries = 0; }
+      st.tries = (st.tries || 0) + 1; st.loads = (st.loads || 0) + 1;
+      if (st.tries <= TRIES && st.loads <= 12) {
+        try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* */ }
+        setTimeout(function () { location.reload(); }, 800 * st.tries);
+        return;
+      }
+    }
+    try { sessionStorage.removeItem(KEY); } catch (e) { /* */ }
+    var say = function () {
+      var p = document.createElement('div');
+      p.setAttribute('role', 'alert');
+      p.style.cssText = 'position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:2147483647;max-width:min(90vw,520px);padding:12px 18px;border-radius:10px;background:rgba(20,20,28,0.88);color:#fff;font:600 16px/1.4 system-ui,sans-serif;text-align:center';
+      p.textContent = 'Part of the game didn\u2019t arrive. Check your connection, then reload the page.';
+      document.body.appendChild(p);
+    };
+    if (document.body) say(); else addEventListener('DOMContentLoaded', say);
+  }
+  // a script, a module it imports, or a style sheet of the game's own that didn't come
+  addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t === window) return;
+    if (t.hasAttribute && t.hasAttribute('data-optional')) return;
+    var tag = t.tagName, url = tag === 'SCRIPT' ? t.src : tag === 'LINK' && /stylesheet|modulepreload/.test(t.rel) ? t.href : '';
+    if (url && own(url)) failed();
+  }, true);
+  // code loaded later with import(): a failure the game doesn't catch itself (each browser words it its own way)
+  addEventListener('unhandledrejection', function (e) {
+    var m = String((e.reason && e.reason.message) || e.reason || '');
+    if (!/dynamically imported module|Importing a module script failed/i.test(m)) return;
+    var u = (m.match(/(https?:\/\/\S+)/) || [])[1];
+    if (!u || own(u)) failed();
+  });
+  window.gameLoad = { failed: failed };
+})();
+</script>
+<script>
+window.__pwa = { bip: null };
+addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__pwa.bip = e; });
+addEventListener('appinstalled', function () { window.__pwa.bip = null; window.__pwa.installedEarly = true; });
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
+<title>Kirakotoba: a magical-girl word puzzle RPG</title>
+<meta name="description" content="Draw a ribbon through spoken tiles, shout the spell it makes, and win back a town's stolen voices in outrageously ornate dresses. In English and Japanese.">
+<meta name="theme-color" content="#2b1b45">
+<meta property="og:type" content="website"><meta property="og:title" content="Kirakotoba: a magical-girl word puzzle RPG"><meta property="og:description" content="Draw a ribbon through spoken tiles, shout the spell it makes, and win back a town's stolen voices in outrageously ornate dresses. In English and Japanese."><meta property="og:image" content="https://kirakotoba.synapticnoise.com/social-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Three magical girls in ornate dresses above the hillside town of Suzunari"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kirakotoba.synapticnoise.com/social-card.jpg"><meta property="og:url" content="https://kirakotoba.synapticnoise.com/"><link rel="canonical" href="https://kirakotoba.synapticnoise.com/">
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/zmg-black.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css">
+<script src="vendor/report.js"></script><script src="pwa.js" data-optional></script></head>
+<body><div id="app"></div><canvas id="fx" aria-hidden="true"></canvas><div id="live" aria-live="polite" class="sr"></div><div id="boot"><i></i></div>
+<script type="module" src="src/main.js"></script>
+<script type="module" src="vendor/gh-feedback.js" data-optional></script>
+<gh-feedback id="report" trigger="none" repo="zeveck/kirakotoba" endpoint="https://gamegen-feedback.royal-firefly-5112.workers.dev/feedback" send-screenshot labels="player-report" template="bug.yml" voice gamepad heading="Report a bug" types="bug,feature" theme="light" color="#b3275f"></gh-feedback>
+</body></html>

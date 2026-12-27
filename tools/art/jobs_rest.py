@@ -1,0 +1,24 @@
+"""Shijima's boss pair, restored bosses, second state of three places, wide map, battle faces."""
+import json
+L="Polished modern anime illustration, soft cel shading with painterly highlights, clean fine lineart, pastel jewel palette of rose pink, champagne gold, mint and violet, soft rim light from the top left. "
+T="Isolated on a transparent background, no ground, no shadow, no text. "
+G='originals/girls/';E='originals/enemies/';B='originals/bg/';D='.gamegen/candidates/rest/'
+J=[]
+def a(id,ref,p,size='1024x1536',q='xhigh'): J.append(dict(id=id,out=D+id+'.png',size=size,quality=q,images=ref,prompt=p+' '+L+T))
+a('shijima-boss-1',[G+'shijima-sovereign.png'],"Same woman, same face, hair and the same severe black-plum gown as the reference, a 19-year-old young adult, fully clothed. She sits enthroned and utterly still on a tall throne of closed black curtains and silver bells, the ribbed collar covering her mouth, eyes half lowered and cold, one hand raised for silence. Whole throne and gown inside the frame, face clear and in the top third.")
+a('boss-mannequin-restored',[E+'boss-mannequin.png'],"The same character as the reference, same gown, hat and measuring-tape arms, now happy: the birdcage door stands wide open and is full of warm golden light with a tiny gold bell ringing inside, one arm waving good morning. Whole figure in the frame.")
+a('boss-tailor-restored',[E+'boss-tailor.png'],"The same tall cloth gentleman as the reference, same face, hair and button spectacles, now standing upright and smiling gently, his coats neatly finished with no loose threads, proudly holding up one beautiful finished coat on a hanger. Whole figure in the frame.")
+a('boss-primadonna-restored',[E+'boss-primadonna.png'],"The same grand crimson opera gown character as the reference, now joyful: the white porcelain mask is mended with fine gold seams and smiling, mouth open in song, gloved arms opened wide, the moth holes mended with gold embroidery, high closed collar. Whole figure in the frame.")
+for g,h,c in(('kotoha',"startled and hurt, one eye squeezed shut, teeth gritted, hair blown to one side","cheering, both eyes bright, one fist raised happily"),('sena',"hurt but stubborn, one eye shut, gritting her teeth, hair blown to one side","shouting with joy, one arm punching the air"),('claire',"wincing, one eye shut, hair blown to one side","laughing with delight, hands clasped under her chin"),('shijima',"wincing, eyes shut, hair blown to one side","a small bright laugh, one hand near her lips")):
+    for k,v in(('hurt',h),('cheer',c)):
+        a(f'{g}-{k}',[f'originals/faces/{g}-calm.png'],f"Same person, same face, hair, hair ornaments and outfit as the reference, bust portrait, same framing, a 19-year-old young adult, fully clothed. Expression: {v}. No wounds.",'1024x1024','high')
+P="Edit of the reference picture: keep exactly the same viewpoint, architecture and composition. Polished modern anime background painting. No people, no text, no signs with writing. Calm darker lower half. "
+def b(id,ref,p,asp='16:9'): J.append(dict(id=id,tool='nanogen',transparent=False,aspect=asp,out=D+id+'.jpg',images=[ref],prompt=P+p))
+b('bellstreet-silent',B+'bellstreet.jpg',"The town has lost its voice: every bell is wrapped in grey cloth and tied with cord, the shutters are half closed, the light is flat, hazy and pale lilac-grey, colours muted, no sunshine.")
+b('garden-restored',B+'garden.jpg',"The quarrel is over: the central pane is whole and clear, both sides are warm, sunlit and in full bloom with roses and green leaves, small gold bells shine among the leaves, two teacups on the table.")
+b('opera-restored',B+'opera.jpg',"The opera house is open again: dust sheets gone, rich plum velvet seats and boxes, every crystal chandelier lit and golden, garlands of flowers along the balconies, small gold bells.")
+b('map-wide',B+'map-tall.jpg',"Exception to the composition: repaint this same illustrated bird's-eye map as a wide landscape picture. The one winding path climbs from the harbour at the lower left, through the shopping street with striped awnings, past the Victorian glasshouse in the middle, past the plum-domed opera house on the right, to the tall white bell tower at the top. The path is clear and unobstructed. No labels.")
+json.dump([j for j in J],open('.gamegen/jobs_rest.json','w'))
+# needs shijima-boss-1 first
+J=[];a('shijima-boss-2',[D+'shijima-boss-1.png',G+'shijima-homecoming.png'],"The same woman as the first reference, same face, hair and black-plum gown, a 19-year-old young adult, fully clothed: she has risen from the throne, the ribbed collar has broken open so her mouth shows, the black veil is torn, silver bells falling around her, tears on her cheeks, one hand reaching out toward the viewer's left. High lace-covered neckline. Whole figure in the frame, face in the top third. No throne.")
+json.dump(J,open('.gamegen/jobs_rest2.json','w'))

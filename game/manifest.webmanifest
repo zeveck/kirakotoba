@@ -1,0 +1,29 @@
+{
+ "name": "Kirakotoba",
+ "short_name": "Kirakotoba",
+ "description": "Draw a ribbon through spoken tiles, shout the spell it makes, and win back a town's stolen voices in outrageously ornate dresses. In English and Japanese.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#2b1b45",
+ "theme_color": "#2b1b45",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
