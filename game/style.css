@@ -145,3 +145,4 @@ body:has([data-screen=pause])>:is(.shout,.sweepbox,.num,#fx){visibility:hidden}
 @media (max-aspect-ratio:1/1){.spic.cg:after{--h:min(58vh,calc(56.25vw / var(--f,.5)));height:var(--h);top:max(9%,calc(38% - var(--h) / 2));background-position:var(--p,50%) 50%}}
 .lv .bar i{background:linear-gradient(90deg,#ff9dbf,var(--rose))}
 .settings{grid-auto-rows:max-content}
+.aside .panel>.btns:last-child{background:#fff6ec;box-shadow:0 -10px 10px -2px #fff6ec}@media (max-width:480px) and (max-height:700px),(max-height:480px){.dcard{height:70px}.dcard img{height:108px}.aside .panel>.btns:last-child .btn{min-height:40px;padding-block:4px}}@media (max-width:480px) and (max-height:700px){.aside{max-height:58vh}}
