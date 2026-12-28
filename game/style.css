@@ -141,3 +141,4 @@ body:has([data-screen=pause])>:is(.shout,.sweepbox,.num,#fx){visibility:hidden}
 .tlink{position:absolute;z-index:4;bottom:max(4px,env(safe-area-inset-bottom));padding:8px 10px;font-size:14px;color:#fff;opacity:.85;text-decoration:none;text-shadow:0 1px 3px #2b1b45,0 0 6px #2b1b45}.tlink.l{left:max(4px,env(safe-area-inset-left))}.tlink.r{right:max(4px,env(safe-area-inset-right))}.tlink:is(:hover,:focus-visible){opacity:1;text-decoration:underline}@media (max-width:480px){.tlink{font-size:12px;padding:6px 8px}.title{padding-bottom:max(5vh,38px)}}
 @media (max-width:420px){.photo .gtabs{flex-wrap:wrap}}
 .bubble.side{position:fixed;left:25vw;top:max(74px,18vh);bottom:auto;width:max-content;max-width:46vw;white-space:normal;text-align:center}
+@media (max-aspect-ratio:1/1){.sface:not(.dim){z-index:3}}
