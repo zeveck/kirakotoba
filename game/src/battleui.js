@@ -1,8 +1,8 @@
 // The battle screen: scene, word strip, board, and playing back what the rules say happened.
 import { Battle } from './battle.js'; import { BoardView, badge, showPart, COL } from './boardview.js';
-import { findWord, findMedley, readable, PEARL, RAINBOW } from './board.js'; import { GIRLS, dress, CLOSE } from '../data/words.js';
+import { findWord, findMedley, readable, PEARL, RAINBOW } from './board.js'; import { GIRLS, dress, CLOSE, HEARTS } from '../data/words.js';
 import { play, say, sayPart, hush, music, pack, preload, audio } from './audio.js'; import { el, sleep } from './util.js'; import { t, lang, tileLang, foeName } from './i18n.js'; import * as fx from './fx.js';
-import { girlImg } from './dye.js'; import { bgUrl } from './scenes.js'; import { tip } from './text.js'; import { L } from './ui.js';
+import { girlImg } from './dye.js'; import { bgUrl } from './scenes.js'; import { tip, rainFx } from './text.js'; import { L } from './ui.js';
 import { BARKS, BOSS } from '../data/story.js'; import { rumble } from './input.js';
 const bossOf = id => ({ 'boss-mannequin': 'mannequin', 'boss-tailor': 'tailor', 'boss-primadonna': 'primadonna', 'shijima-boss': 'shijima' })[id];
 export { girlImg };
@@ -79,7 +79,7 @@ export class BattleScreen {
   async transform() { if (this.busy || !this.B.startTransform()) return; this.busy = this.V.locked = true; rumble(260, .5); const d = this.lead ?? this.o.dresses[0]; this.bark(this.girl(dress(d).girl), 'transform', { at: .35, force: true }); await fx.transform({ dressId: d, src: girlImg(d), mode: this.tfs++ ? 'short' : 'full', word: t('transform') }); this.busy = this.V.locked = false; this.refresh(); if (this.B.finish) this.lastMove(); }
   async cast(p) {
     if (this.busy) return; this.busy = this.V.locked = true; this.hint = null; this.V.glow = []; this.V.guide = null; const B = this.B; this.snap = this.freeze(); const cells = p.map(i => this.V.xy(i)), ev = B.cast(p); this.bubble.replaceChildren(); this.idle = 0;
-    if (ev[0]?.t === 'unravel') { play('cancel'); this.done1(); return; }
+    if (ev[0]?.t === 'unravel') { play('cancel'); this.caption(L('にじ色のタイルは、ぜんぶつなぐと、ことばになる', 'A rainbow word needs all of its tiles, in order'), 2600); this.done1(); return; }
     const r = this.cv.getBoundingClientRect(), k = r.width / this.V.w, c = ev[0]; cells.forEach(([x, y], q) => fx.sparkle(r.left + x * k, r.top + y * k, COL[c.tiles[q].c]?.[0] || '#fff', 9)); play('cast'); this.cap?.remove();
     if (this.cocoon && c.look.spoken.length) { const k = this.cocoon; this.cocoon = null; setTimeout(() => { k.classList.add('burst'); const q = k.getBoundingClientRect(); fx.sparkle(q.left + q.width / 2, q.top + q.height / 2, '#fff', 50, { v: 2 }); setTimeout(() => k.remove(), 500); }, 420); }
     const L = c.look, aim = ev.find(e => e.foe != null)?.foe ?? 0, lastBig = L.spoken.filter(h => h.w.sig && h.w.dress).at(-1); let wait = 0;
@@ -107,6 +107,8 @@ export class BattleScreen {
       case 'enemy': { const b = bossOf(B.foes[e.foe]?.id); if (!(b && Math.random() < .5 && this.bark(BOSS[b], 'taunt', { gap: 12000 }))) this.caption(t('m_' + e.m)); } S.classList.add('hit'); await sleep(260); S.classList.remove('hit'); break;
       case 'blow': this.snap.hp = Math.max(0, this.snap.hp - e.n); this.refresh(); play(e.m === 'heavy' || e.m === 'charge' ? 'heavyblow' : 'enemyattack'); fx.shake(this.wrap); rumble(e.n > .3 ? 220 : 110, e.n > .3 ? .8 : .4); this.num(this.girls, '-' + Math.round(e.n * B.maxShown), 'us'); await sleep(260); if (!B.over) this.bark(this.anyGirl(), 'hurt', { gap: 8000 }); break;
       case 'trick': play({ hush: 'hush', tangle: 'tangle', hole: 'mothhole', shield: 'shieldup', spill: 'spill' }[e.m]); if (e.word) this.echo(e.word); await sleep(300); break;
+      case 'heart': { const h = HEARTS.find(x => x.id === e.id), s = sentence(h[tileLang()]); this.V.b = B.b; play('bellsmall'); B.b.forEach((q, i) => { if (q.c === RAINBOW) { const r = this.cv.getBoundingClientRect(), [x, y] = this.V.xy(i), k = r.width / this.V.w; fx.sparkle(r.left + x * k, r.top + y * k, '#fff', 14); } }); this.caption(L(`にじ色のことば「${s}」が来た！ ぜんぶつなぐと、${rainFx(h)}`, `A rainbow word: “${s}”. Weave it all and it ${rainFx(h)}!`), 5200); this.refresh(); break; }
+      case 'heartgone': this.caption(L('にじ色のことばは、帰っていった', 'The rainbow word has gone'), 2200); break;
       case 'phase': this.fi[0].firstChild.src = 'assets/enemies/shijima-boss-2.webp'; play('bellgreat'); fx.flash(); await sleep(900); break;
       case 'ready': for (const i of e.changed) { const r = this.cv.getBoundingClientRect(), [x, y] = this.V.xy(i); fx.sparkle(r.left + x, r.top + y, '#fff', 6); } if (B.gauge >= 100 && !this.wasFull && !B.over) { play('gaugefull'); this.bark(this.girl(), 'ready', { gap: 6000 }); } this.wasFull = B.gauge >= 100; break;
     }
