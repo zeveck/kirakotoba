@@ -1,5 +1,5 @@
 // Keyboard and controller, for boards and menus alike. The mouse and touch go straight to what they press.
-import { top, nav, input, focusFirst, modals, toast, L } from './ui.js'; import { unlock } from './audio.js'; import { cut } from './fx.js';
+import { top, nav, input, focusFirst, modals, toast, L, waiting } from './ui.js'; import { unlock } from './audio.js'; import { cut } from './fx.js';
 const DIR = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], q: [-1, -1], e: [1, -1], z: [-1, 1], c: [1, 1], 8: [0, -1], 2: [0, 1], 4: [-1, 0], 6: [1, 0], 7: [-1, -1], 9: [1, -1], 1: [-1, 1], 3: [1, 1] };
 let held = null; const busy = () => window.gameReport?.isOpen?.(); export const hooks = { mute() { }, padLost() { } };
 const mode = m => { if (input.mode === m) return; input.mode = m; input.keys = m === 'keyboard' || m === 'gamepad'; document.documentElement.dataset.input = m; dispatchEvent(new Event('inputmode')); };
@@ -10,6 +10,7 @@ const back = () => { const t = top(); if (t?.onBack) t.onBack(); };
 addEventListener('keydown', e => {
   unlock(); if (busy() || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, D = DIR[k], P = board(); if (e.target.tagName === 'INPUT' && e.target.type === 'text') return; if (e.key !== 'Shift') mode('keyboard');
   if (k === 'm' && !e.repeat) return hooks.mute();
+  if (waiting()) { if (k !== 'Tab') e.preventDefault(); return; }
   if (P) {
     if (D) { e.preventDefault(); if (!e.repeat) step(P, D); return; } if (e.repeat) return;
     if (k === 'Enter' || k === ' ') { e.preventDefault(); if (held) { clearTimeout(held.t); P.step(...held.d); held = null; } if (top().node.contains(document.activeElement) && document.activeElement.tagName === 'BUTTON') document.activeElement.blur(); P.press(); }
@@ -32,7 +33,7 @@ function poll() {
   let d = null; if (x || y) { const a = Math.round(Math.atan2(y, x) / (Math.PI / 4)); d = [Math.round(Math.cos(a * Math.PI / 4)), Math.round(Math.sin(a * Math.PI / 4))]; } const dp = [(now[15] ? 1 : 0) - (now[14] ? 1 : 0), (now[13] ? 1 : 0) - (now[12] ? 1 : 0)];
   if (!seen) { if (now.some(Boolean) || d) { seen = true; input.pad = p.id; mode('gamepad'); prev = now; toast(L('コントローラーを使えます', 'Controller ready')); } return; }
   if (now.some((v, i) => v && !prev[i]) || d && !stick) { input.pad = p.id; mode('gamepad'); unlock(); }
-  if (busy()) { prev = now; stick = d && d.join(); return; }
+  if (busy() || waiting()) { prev = now; stick = d && d.join(); return; }
   if (cut) { if (now.some((v, i) => v && !prev[i])) cut(); prev = now; stick = d && d.join(); return; }
   const P = board(), t = performance.now(), key = d && d.join(); let go = null; if (key && key !== stick) { go = d; rep = t + 350; } else if (key && t > rep) { go = d; rep = t + 120; } stick = key;
   for (const [i, D] of [[12, [0, -1]], [13, [0, 1]], [14, [-1, 0]], [15, [1, 0]]]) if (hit(i)) { if (P) step(P, D); else nav(...D); rep = t + 350; } if ((dp[0] || dp[1]) && !P && t > rep && !go) { nav(...dp); rep = t + 120; }

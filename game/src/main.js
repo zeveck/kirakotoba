@@ -1,6 +1,6 @@
 // Starts the game and moves between its screens.
 import { grab } from './shot.js';
-import { el, sleep } from './util.js'; import { show, modal, btn, L, toast, top, modals, current, frames, input, fade } from './ui.js'; import { hooks, releaseAll } from './input.js'; import { audio, music, play, pack, say, preload } from './audio.js'; import { set, lang, tileLang } from './i18n.js';
+import { el, sleep } from './util.js'; import { show, modal, btn, L, toast, top, modals, current, frames, input, fade, loading } from './ui.js'; import { hooks, releaseAll } from './input.js'; import { audio, music, play, pack, say, preload } from './audio.js'; import { set, lang, tileLang } from './i18n.js';
 import { S, loadSave, save, reset, clear, lost, level, finished, girlsAt, wornBy, tagged, stale } from './save.js'; import { STAGES } from '../data/stages.js'; import { DRESSES, HEARTS, GIRLS, dress, CLOSE } from '../data/words.js'; import { FINALE } from '../data/story.js'; import LET from '../data/letters.js';
 import { BattleScreen, girlImg } from './battleui.js'; import { LetterScreen, EchoScreen, ShowScreen, FinaleScreen } from './stageui.js'; import { scenes, playLines, bgUrl, hasScene } from './scenes.js'; import * as M from './menus.js'; import * as RU from './runwayui.js'; import { options as runOptions } from './runway.js'; import * as T from './text.js'; import * as fx from './fx.js'; import { bakeAll, bake, dyeKey } from './dye.js';
 let screen = null, playing = null, paused = false, trip = 0; loadSave(); M.applySet();
@@ -9,7 +9,7 @@ const dressesFor = n => { const k = girlsAt(n); if (k < 3 || !finished()) return
 const seenMap = new Set(), mapPic = () => `assets/bg/map-${innerHeight > innerWidth ? 'tall' : 'wide'}.webp`, mapLoad = u => { const i = new Image(); i.src = u; return i.decode().then(() => { seenMap.add(u); }, () => {}); };
 export function go(to, x) {
   trip++; fx.clear(); screen = null; playing = null; paused = false; if (to === 'continue') return resume();
-  if (to === 'title') return M.title(go); if (to === 'map') { const u = mapPic(); if (seenMap.has(u)) return M.map(go); const me = trip; loading(); return Promise.race([mapLoad(u), new Promise(r => setTimeout(r, 6000))]).then(() => { if (left(me)) return; loading(false); M.map(go); }); } if (to === 'atelier') return bakeAll(S.worn).then(() => M.atelier(go, x)); if (to === 'photo') return M.photo(go); if (to === 'runway') return RU.runway(go, runStage); if (to === 'settings') { const c = current(); return M.settings(() => { if (current() === c && ['title', 'map'].includes(c?.name) && c.lang0 !== set.lang) go(c.name); }), c && (c.lang0 = set.lang), undefined; }
+  if (to === 'title') { if (!S.started) pack(`story-0-${lang()}`).catch(() => { }); return M.title(go); } if (to === 'map') { const u = mapPic(); if (seenMap.has(u)) return M.map(go); const me = trip; loading(); return Promise.race([mapLoad(u), new Promise(r => setTimeout(r, 6000))]).then(() => { if (left(me)) return; M.map(go); }); } if (to === 'atelier') return bakeAll(S.worn).then(() => M.atelier(go, x)); if (to === 'photo') return M.photo(go); if (to === 'runway') return RU.runway(go, runStage); if (to === 'settings') { const c = current(); return M.settings(() => { if (current() === c && ['title', 'map'].includes(c?.name) && c.lang0 !== set.lang) go(c.name); }), c && (c.lang0 = set.lang), undefined; }
   if (to === 'credits') return M.credits(); if (to === 'howto') return M.howto(); if (to === 'new') return newGame(); if (to === 'stage') return M.stageCard(x, () => dressesFor(x), () => stage(x), () => go('atelier'));
 }
 /** Continue: first any scene that was cut short by closing the game. */
@@ -22,7 +22,7 @@ function pause(msg) {
 /** The stage being played ends here: nothing it still had to say or count happens. */
 function leave() { screen?.destroy?.(); playing = null; fx.clear(); }
 const base = o => ({ onPause: pause, paused: () => paused || modals().length > 0, vibrate: S.set.vibrate, captions: S.set.captions, glow: S.set.glow, ...o });
-function mount(name, make, extra) { if (stale()) { dispatchEvent(new Event('othertab')); return; } fx.clear(); const root = el('div', {}); show(name, root, { guard: 0 }); screen = make(root); paused = false; loading(false); const c = current(); c.play = screen.keys; c.destroy = () => screen?.destroy?.(); playing = { retry: extra.retry, quit: extra.quit, run: extra.run }; if (screen.start) screen.start(); return screen; }
+function mount(name, make, extra) { if (stale()) { dispatchEvent(new Event('othertab')); return; } fx.clear(); const root = el('div', {}); show(name, root, { guard: 0 }); screen = make(root); paused = false; const c = current(); c.play = screen.keys; c.destroy = () => screen?.destroy?.(); playing = { retry: extra.retry, quit: extra.quit, run: extra.run }; if (screen.start) screen.start(); return screen; }
 const accFor = ds => ds.map(d => S.accOn[dress(d).girl]).filter(Boolean);
 const learned = () => HEARTS.filter((_, i) => S.done[[7, 14, 20, 21][i]]).map(h => h.id);
 const seedOf = n => n * 100 + (S.tries[n] || 0) + (S.done[n] ? 7 + (S.replays = (S.replays || 0) + 1) : 0);
@@ -45,8 +45,7 @@ async function play1(n, o = {}) {
   } else if (st.kind === 'echo') { const op = base({ dresses: ds, girls: [0, 1, 2], owned: S.owned, stage: st, seed, bg: st.bg }); await EchoScreen.load(op); if (left(me)) return; music('quiet'); mount('echo', r => new EchoScreen(r, op, (w, x) => end(w === 'win', { extra: x?.noReplay ? 20 : 0 })), ex); }
   else { const op = base({ dresses: ds, stage: st, seed, bg: st.bg, party: { tagged: tagged(st.tag, ds), upgrades: S.up } }); await ShowScreen.load(op); if (left(me)) return; music('show'); mount('show', r => new ShowScreen(r, op, (w, x) => { if (w === 'win') S.shows[n] = Math.max(S.shows[n] || 0, x.score); end(w === 'win', x); }), ex); }
 }
-let spin; const loading = on => { clearTimeout(spin?.t); spin?.e?.remove(); spin = on === false ? null : { t: setTimeout(() => { spin.e = el('div', { id: 'boot', class: 'soft' }, el('i', {})); document.getElementById('app').append(spin.e); }, 500) }; };
-const left = me => { if (me === trip) return false; loading(false); return true; };
+const left = me => me !== trip;
 async function finale(ds) { const op = base({ dresses: ds, girls: [0, 1, 2], seed: Date.now() % 9999, lines: k => playLines(k === 'intro' ? FINALE.intro : k === 'tadaima' ? FINALE.tadaima : FINALE.said[k], { over: true, dressed: true }) }); await FinaleScreen.load(op); mount('finale', r => new FinaleScreen(r, op, async () => { playing = null; await playLines(FINALE.after, { bg: 'throne', music: 'ending', dressed: true }); won(21, ds, {}); }), { retry: () => finale(ds), quit: () => go('map') }); }
 async function won(n, ds, x) {
   const st = STAGES[n], first = !S.done[n], r = clear(n, x); S.help = false; S.finaleAt = 0; save(); playing = null; if (first && n === 21) { await scenes('ending'); music('title'); } else if (first) { if (st.boss) music('town'); await scenes('after:' + n); }
