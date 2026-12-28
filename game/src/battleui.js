@@ -41,7 +41,7 @@ export class BattleScreen {
   added(i, p) {
     this.idle = 0; this.V.any = this.B.transform > 0; const T = this.B.b[i]; play('chime', { rate: 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26][Math.min(11, p.length - 1)] / 12), gain: .5 });
     if (T.p) sayPart(GIRLS[T.c === RAINBOW ? this.heartGirl() : T.c], tileLang(), T.p, { cut: true });
-    if (T.x === 'hush' && (this.o.captions !== false || audio.opts.muted)) this.caption(showPart(T.p)); navigator.vibrate?.(8);
+    if (T.x === 'hush' && (this.o.captions !== false || audio.opts.muted)) this.caption(showPart(T.p)); if (this.o.vibrate) navigator.vibrate?.(8);
     const r = this.cv.getBoundingClientRect(), [x, y] = this.V.xy(i); fx.sparkle(r.left + x * r.width / this.V.w, r.top + y * r.height / this.V.h, COL[T.c][0], 5); this.look();
   }
   heartGirl() { return { ohayou: 0, gomenne: 1, arigatou: 2, okaeri: 0 }[this.B.heart?.id] ?? 0; }

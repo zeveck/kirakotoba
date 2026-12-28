@@ -1,7 +1,7 @@
 // Keyboard and controller, for boards and menus alike. The mouse and touch go straight to what they press.
 import { top, nav, input, focusFirst, modals, toast, L, waiting } from './ui.js'; import { unlock } from './audio.js'; import { cut } from './fx.js';
 const DIR = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0], q: [-1, -1], e: [1, -1], z: [-1, 1], c: [1, 1], 8: [0, -1], 2: [0, 1], 4: [-1, 0], 6: [1, 0], 7: [-1, -1], 9: [1, -1], 1: [-1, 1], 3: [1, 1] };
-let held = null; const busy = () => window.gameReport?.isOpen?.(); export const hooks = { mute() { }, padLost() { } };
+let held = null; const busy = () => window.gameReport?.isOpen?.(); export const hooks = { mute() { }, padLost() { }, vibrates: () => true };
 const mode = m => { if (input.mode === m) return; input.mode = m; input.keys = m === 'keyboard' || m === 'gamepad'; document.documentElement.dataset.input = m; dispatchEvent(new Event('inputmode')); };
 /** Straight steps wait 60 ms for a second one, so two arrows make a diagonal. */
 function step(P, D) { if (D[0] && D[1]) return P.step(...D); if (held) { clearTimeout(held.t); const h = held.d; held = null; if ((h[0] === 0) !== (D[0] === 0)) return P.step(h[0] + D[0], h[1] + D[1]); P.step(...h); } held = { d: D, t: setTimeout(() => { const h = held; held = null; P.step(...h.d); }, 60) }; }
@@ -45,4 +45,4 @@ function poll() {
 requestAnimationFrame(poll);
 addEventListener('gamepaddisconnected', () => { if (input.mode === 'gamepad') { const P = board(); P?.pause(L('コントローラーが外れました', 'Controller disconnected')); } });
 export const releaseAll = () => { if (held) { clearTimeout(held.t); held = null; } };
-export const rumble = (ms = 90, a = .4) => { try { const p = [...navigator.getGamepads()].find(p => p?.index === padIndex); p?.vibrationActuator?.playEffect('dual-rumble', { duration: ms, strongMagnitude: a, weakMagnitude: a / 2 }); } catch { } };
+export const rumble = (ms = 90, a = .4) => { if (!hooks.vibrates()) return; try { const p = [...navigator.getGamepads()].find(p => p?.index === padIndex); p?.vibrationActuator?.playEffect('dual-rumble', { duration: ms, strongMagnitude: a, weakMagnitude: a / 2 }); } catch { } };
