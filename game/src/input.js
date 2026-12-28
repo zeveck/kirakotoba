@@ -39,7 +39,7 @@ function poll() {
   for (const [i, D] of [[12, [0, -1]], [13, [0, 1]], [14, [-1, 0]], [15, [1, 0]]]) if (hit(i)) { if (P) step(P, D); else nav(...D); rep = t + 350; } if ((dp[0] || dp[1]) && !P && t > rep && !go) { nav(...dp); rep = t + 120; }
   if (go) P ? P.step(...go) : nav(Math.abs(go[0]) >= Math.abs(go[1]) ? go[0] : 0, Math.abs(go[1]) > Math.abs(go[0]) ? go[1] : 0);
   if (P) { if (hit(0)) P.press(); if (hit(1)) { holdB = t; P.unpick(); } if (now[1] && holdB && t - holdB > 450) { holdB = 0; P.cancel(); } if (!now[1]) holdB = 0; if (hit(3)) P.transform?.(); if (hit(2)) P.echo?.(); if (hit(5)) P.next?.(); if (hit(7)) P.speed(); if (hit(4)) P.words?.(); if (hit(9)) P.pause(); }
-  else { const T = top(); if (hit(0)) { if (T?.ok) T.ok(); else if (T?.node.contains(document.activeElement)) document.activeElement.click(); else { input.keys = true; focusFirst(); } } if (hit(1)) back(); if (hit(9)) T?.start ? T.start() : modals().length ? back() : 0; if (hit(3)) T?.skip?.(); }
+  else { const T = top(); if (T?.guard && t - T.at < T.guard) { prev = now; return; } if (hit(0)) { if (T?.ok) T.ok(); else if (T?.node.contains(document.activeElement)) document.activeElement.click(); else { input.keys = true; focusFirst(); } } if (hit(1)) back(); if (hit(9)) T?.start ? T.start() : modals().length ? back() : 0; if (hit(3)) T?.skip?.(); }
   prev = now;
 }
 requestAnimationFrame(poll);
