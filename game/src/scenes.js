@@ -12,6 +12,7 @@ export async function playLines(lines, o = {}) {
   const pic = el('div', { class: 'spic' }), faces = [0, 1].map(i => el('div', { class: 'sface s' + i })), name = el('b', { class: 'sname' }), text = el('p', { class: 'stext' }), more = el('i', { class: 'smore' }), box = el('div', { class: 'sbox card' }, name, text, more), skipB = el('button', { class: 'btn small skip', onclick: e => { e.stopPropagation(); skip(); } }, L('とばす', 'Skip'));
   const node = el('div', { class: 'story' + (o.over ? ' over' : ''), onclick: () => next() }, pic, faces, box, skipB); let go = null, done = false, typing = false, onSlot = [null, null], turn = 0; const next = () => { if (typing) typing = false; else go?.(); }, skip = () => { done = true; typing = false; go?.(); };
   const first0 = lines.find(l => l.cg || l.bg), bg0 = first0?.cg && lines.indexOf(first0) < lines.indexOf(first) ? `assets/cg/${first0.cg}.webp` : o.bg && bgUrl(o.bg); if (bg0 && !o.over) { await load(bg0); pic.style.backgroundImage = `url(${bg0})`; pic.style.setProperty('--u', `url(${bg0})`); if (first0?.cg) pic.classList.add('cg'); } await Promise.race([pack(P).catch(() => { }), sleep(6000)]);
+  if (o.gate && !await o.gate()) return false;
   const S_ = { ok: next, onBack: skip, skip, start: skip, guard: 0 }, m = o.over ? modal('story', node, { ...S_, cls: 'clear' }) : show('story', node, S_); if (o.music !== undefined) music(o.music);
   box.hidden = true;
   for (const l of lines) {
