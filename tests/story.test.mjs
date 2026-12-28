@@ -6,7 +6,7 @@ import { STAGES } from '../game/data/stages.js';
 
 const root = new URL('../', import.meta.url);
 const names = (dir, ext) => new Set(readdirSync(new URL(dir, root)).filter(f => f.endsWith(ext)).map(f => f.slice(0, -ext.length)));
-const CGS = names('originals/cg/', '.jpg'), MUSIC = names('.gamegen/candidates/music/', '.mp3'), SFX = names('.gamegen/candidates/sfx/', '.mp3');
+const CGS = names('game/assets/cg/', '.webp'), MUSIC = names('game/assets/audio/music/', '.mp3'), SFX = names('game/assets/audio/sfx/', '.mp3');
 const PLACES = new Set(['bellstreet', 'garden', 'opera', 'bellstreet!', 'garden!', 'opera!', 'throne', 'atelier', 'runway', 'dream', 'title']);
 const GIRL = ['calm', 'happy', 'brave', 'sad', 'worried'];
 const FACES = { kotoha: GIRL, sena: GIRL, claire: GIRL, shijima: ['calm', 'happy', 'sad', 'angry'], botan: ['calm', 'happy', 'worried'] };
