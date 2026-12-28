@@ -27,6 +27,7 @@ class Stage {
   set(b) { this.busy = this.V.locked = b; }
   speed() { fx.speed(4); setTimeout(() => fx.speed(1), 900); }
   tick(n) { if (!this.live) return; const dt = Math.min(.05, (n - this.last) / 1000); this.last = n; this.V.draw(dt); this.raf = requestAnimationFrame(q => this.tick(q)); }
+  get won() { return !!this.G.done || this.G.over === 'win'; }
   async gate() { while (this.live && this.o.paused?.()) await sleep(80); }
   destroy() { this.live = false; hush(); fx.clear(); cancelAnimationFrame(this.raf); removeEventListener('resize', this.rs); }
   get keys() { return { step: (x, y) => this.V.step(x, y), press: () => this.V.press(), unpick: () => this.V.unpick(), cancel: () => this.V.cancel(), has: () => this.V.path.length > 0, pause: m => this.o.onPause(m), speed: () => this.speed(), echo: () => this.again?.(), transform: () => { if (!this.busy) this.hint?.(); }, words: () => this.strip.classList.toggle('big') }; }

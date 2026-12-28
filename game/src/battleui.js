@@ -91,6 +91,7 @@ export class BattleScreen {
   }
   done1() { if (!this.live) return; this.V.b = this.B.b; this.snap = null; this.refresh(); this.look(); this.busy = this.V.locked = false; if (this.B.over) this.finish(); else if (this.B.finish) this.lastMove(); else this.teach(); }
   /** Waits while the game is paused. */
+  get won() { return this.B.over === 'win'; }
   async gate() { while (this.live && this.o.paused?.()) await sleep(80); }
   /** Stage 3's big moment: first the button, then one path through both girls' words. */
   lastMove() { if (!this.B.transform) { this.tf.classList.add('press'); this.caption(L('「変身！」を押そう！', 'Press “Transform!”'), 6000); return; } const p = this.B.plantFinish(); this.V.glow = p; this.V.guide = p; this.caption(t('allcolours'), 4000); this.refresh(); }
