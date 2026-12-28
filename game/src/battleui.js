@@ -114,6 +114,7 @@ export class BattleScreen {
   async finish() { const w = this.B.over === 'win'; music(null); play(w ? 'win' : 'lose'); await sleep(w ? 900 : 1100); await this.gate(); if (this.live) this.done(this.B); }
   tick(n) {
     if (!this.live) return; const dt = Math.min(.05, (n - this.last) / 1000); this.last = n; this.V.draw(dt);
+    if (this.o.glow === false && this.hint) { if (this.V.glow.length === 1 && this.V.glow[0] === this.hintP?.[0]) this.V.glow = []; this.hint = this.hintP = null; this.drawStrip(); }
     if (!this.busy && !this.V.path.length && this.o.glow !== false && !this.o.paused?.()) { this.idle += dt; if (this.idle > 8 && !this.hint) { const m = this.B.makeable(), a = this.B.answer(), w = m.find(x => x.w.g === a) || m[0]; if (w) { this.hint = w.w.id; this.hintP = w.path; this.drawStrip(); } } if (this.idle > 16 && this.hintP && !this.V.glow.length) this.V.glow = [this.hintP[0]]; }
     this.raf = requestAnimationFrame(q => this.tick(q));
   }

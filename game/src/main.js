@@ -21,7 +21,7 @@ function pause(msg) {
 }
 /** The stage being played ends here: nothing it still had to say or count happens. */
 function leave() { screen?.destroy?.(); playing = null; fx.clear(); }
-const base = o => ({ onPause: pause, paused: () => paused || modals().length > 0, vibrate: S.set.vibrate, captions: S.set.captions, glow: S.set.glow, ...o });
+const base = o => ({ onPause: pause, paused: () => paused || modals().length > 0, get vibrate() { return S.set.vibrate; }, get captions() { return S.set.captions; }, get glow() { return S.set.glow; }, ...o });
 function mount(name, make, extra) { if (stale()) { dispatchEvent(new Event('othertab')); return; } fx.clear(); const root = el('div', {}); show(name, root, { guard: 0 }); screen = make(root); paused = false; const c = current(); c.play = screen.keys; c.destroy = () => screen?.destroy?.(); playing = { retry: extra.retry, quit: extra.quit, run: extra.run }; if (screen.start) screen.start(); return screen; }
 const accFor = ds => ds.map(d => S.accOn[dress(d).girl]).filter(Boolean);
 const learned = () => HEARTS.filter((_, i) => S.done[[7, 14, 20, 21][i]]).map(h => h.id);
