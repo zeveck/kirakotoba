@@ -48,7 +48,7 @@ export class BattleScreen {
   look() {
     const p = this.V.path, B = this.B; if (!p.length) { this.bubble.replaceChildren(); this.bubbleKey = ''; this.drawStrip(); return; }
     const L = B.look(p), txt = show(p.map(i => B.b[i].x === 'hush' ? '…' : B.b[i].p)) || '·';
-    const tags = L.tags.map(x => t('tag_' + x)); this.bubble.replaceChildren(txt, el('small', {}, p.length > 1 ? [L.medley > 1 ? `${t('medley')} ×${L.medley}` : '', Math.round(L.dmg) ? `${Math.round(L.dmg * 10)}` : '', ...tags].filter(Boolean).join(' · ') : '')); this.drawStrip(p);
+    const tags = L.tags.map(x => t('tag_' + x)); this.bubble.replaceChildren(txt, el('small', {}, p.length > 1 ? [L.medley > 1 ? `${t('medley')} ×${L.medley}` : '', Math.round(L.dmg) ? `${Math.round(L.dmg * 10)}` : '', ...tags].filter(Boolean).join(' · ') : '')); fitBubble(this.bubble); this.drawStrip(p);
   }
   drawStrip(path = []) {
     const B = this.B, can = new Set(B.makeable().map(x => x.w.id)), rows = new Map(), seq = path.map(i => B.b[i].p);
@@ -126,4 +126,6 @@ export class BattleScreen {
 export const foeImg = f => `assets/enemies/${f === 'shijima-boss' ? 'shijima-boss-1' : f}.webp`;
 
 /** The girls in what they're wearing, the first in front. */
+/** The bubble with your word: beside the board when there's no room above it. */
+export const fitBubble = b => { b.classList.remove('side'); if (b.firstChild && b.getBoundingClientRect().top < 4) b.classList.add('side'); };
 export function girlRow(ds) { const n = ds.length, node = el('div', { class: 'girls n' + n }); const items = ds.map((d, i) => { const m = el('img', { src: girlImg(d), alt: '' }); m.style.left = [[4], [-4, 34], [14, -16, 44]][n - 1][i] + '%'; m.style.zIndex = i ? 1 : 2; m.style.height = n > 1 && i ? '88%' : '96%'; m.style.animationDelay = -i * 1.1 + 's'; node.append(m); return m; }); return { node, items }; }

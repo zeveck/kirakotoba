@@ -1,6 +1,6 @@
 // The letter, echo, show and finale screens. Same frame as a battle: scene, bar, strip, board.
 import { BoardView, COL, showPart } from './boardview.js'; import { tile } from './board.js'; import { Letter } from './letter.js'; import { Echo, Show, Finale } from './stages2.js'; import { GIRLS, dress, CLOSE, HEARTS } from '../data/words.js';
-import { play, say, sayPart, hush, music, pack, preload } from './audio.js'; import { el, sleep } from './util.js'; import { t, tileLang, lang } from './i18n.js'; import { L } from './ui.js'; import * as fx from './fx.js'; import { girlImg } from './dye.js'; import { girlRow, icon, sentence } from './battleui.js'; import { girlName } from './text.js'; import { bgUrl } from './scenes.js';
+import { play, say, sayPart, hush, music, pack, preload } from './audio.js'; import { el, sleep } from './util.js'; import { t, tileLang, lang } from './i18n.js'; import { L } from './ui.js'; import * as fx from './fx.js'; import { girlImg } from './dye.js'; import { girlRow, icon, sentence, fitBubble } from './battleui.js'; import { girlName } from './text.js'; import { bgUrl } from './scenes.js';
 const PAUSE = '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>', scale = n => 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26][Math.min(11, n)] / 12);
 class Stage {
   constructor(root, o, done) { Object.assign(this, { root, o, done, live: true, busy: false, last: performance.now() }); }
@@ -18,7 +18,7 @@ class Stage {
   added(i, p) { const T = this.V.b[i]; play('chime', { rate: scale(p.length - 1), gain: .5 }); if (T.p) sayPart(GIRLS[this.reader(T)], tileLang(), T.p, { cut: true }); if (T.x === 'hush') this.caption(showPart(T.p)); if (this.o.vibrate) navigator.vibrate?.(8); this.spark(i, 5); this.look(); }
   at(i) { const r = this.cv.getBoundingClientRect(), [x, y] = this.V.xy(i); return [r.left + x * r.width / this.V.w, r.top + y * r.height / this.V.h]; }
   spark(i, n) { fx.sparkle(...this.at(i), COL[this.V.b[i].c]?.[0] || '#fff', n); }
-  look() { const p = this.V.path; this.bubble.replaceChildren(); if (p.length) this.bubble.append(sentence(p.map(i => this.V.b[i].x === 'hush' ? '…' : this.V.b[i].p)) || '·', this.note?.(p) || ''); }
+  look() { const p = this.V.path; this.bubble.replaceChildren(); if (p.length) this.bubble.append(sentence(p.map(i => this.V.b[i].x === 'hush' ? '…' : this.V.b[i].p)) || '·', this.note?.(p) || ''); fitBubble(this.bubble); }
   caption(s, ms = 1400) { this.cap?.remove(); const c = this.cap = el('div', { class: 'say' }, s); this.scene.append(c); setTimeout(() => c.remove(), ms); document.getElementById('live').textContent = s; }
   shout(s, g) { fx.shout(this.scene, s, g); }
   act(g) { const m = this.gi[this.o.dresses.findIndex(d => dress(d).girl === g)]; if (m) { m.classList.add('act'); setTimeout(() => m.classList.remove('act'), 700); } return m; }
