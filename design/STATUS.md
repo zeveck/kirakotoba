@@ -7,6 +7,9 @@
 4. `The intent wasn't necessarily a learning Japanese kind of puzzle. What sort of puzzle ar eyou doing?` then `No, this sounds interesting. Let's see how it lands.`
 5. `If there are spells, they should have cool special fx. Is there outfit changing? Not saying we need it,but if we have it, it should be cool.` (must-haves: a finishing move per dress, Transform in battle, twirl changes in the Atelier)
 6. `You should probably have some ability to customize your outfit, even if just adjusting colors? Not required, but could fit?` (Dye Studio: main, accent, trim; looks only. Test in tools/art/dye_test.py works on skirts; needs a proper mask per dress)
+7. `Make sure the bug reporting does cover the new repo. Why can't you check?` (it does: a test report arrived; its picture was fixed)
+8. `--bug-check`
+9. `Go ahead and file and fix whatever bugs you find.`
 
 ## Settings
 - Platform: both. Target: web. 3D: no. Stop-motion: no. Scope: medium-large (story about an hour, plus an endless roguelike). The game is in `game/`.
@@ -29,3 +32,29 @@
 - [x] 8 Walkthrough: https://synapticnoise.com/plans/kirakotoba/walkthrough/ . Trailer: media/trailer.mp4, page: https://synapticnoise.com/plans/kirakotoba/trailer/
 - [x] 9 Published: https://kirakotoba.synapticnoise.com/ (Cloudflare project kirakotoba)
 - GitHub preview image: to upload (none set): media/github-social.jpg
+
+## Bug check (2026-12-27)
+Three fresh reviewers (player, bug hunter, polish) at six sizes in both languages. No must-fix. Each finding is an issue on the repo; all fixed, one commit each, not yet published.
+- #2 New game looked dead while loading, and a second press doubled the first line: fixed
+- #3 Hint glow and captions ignored a change from the pause menu: fixed
+- #4 Vibration off didn't stop battles or controller rumble: fixed
+- #5 Finale: her reply opened over the pause menu: fixed
+- #6 Leaving right after the winning hit lost the win: fixed
+- #7 Runway: a double press acted on the next screen: fixed
+- #8 Skipping a stage twice gave two rewards: fixed
+- #9 Runway: a battle could open after the run ended: fixed
+- #10 The word bubble was off the top on a phone on its side: fixed
+- #11 The listener covered the speaker on upright phones: fixed
+- #12 Story pictures cut people off on upright phones: fixed (each picture's part is `PART` in scenes.js)
+- #13 Screens blinked dark: fixed
+- #14 The level bar looked empty: fixed
+- #15 Photo Zoom cut off her head: fixed
+- #16 Settings rows overlapped on shorter phones: fixed
+- #17 Atelier buttons covered the dress's words: fixed
+- #18 Story tests couldn't run from a fresh copy: fixed
+- #19 The bigger word list opened off screen in landscape: fixed
+- #20 Rainbow words weren't explained: fixed
+- #21 Tile words were tiny on big screens: fixed
+- #22 Stage 13 gave no advice: fixed
+
+Noticed, not changed: the bug form is in English in the Japanese game; the locked Dream Runway button doesn't say when it opens; Skip overlaps the info card in the finale on upright phones; the front enemy on stage 12 sits among the girls' skirts; Shijima's finale portrait shows her last dress early; How to play doesn't mention Transform for mouse and touch.

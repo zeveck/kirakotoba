@@ -21,3 +21,4 @@ tools/audio/jobs_story.mjs
 tools/research/
 tools/audio/account.mjs
 tools/audio/shared-voices.mjs
+design/bugcheck/
