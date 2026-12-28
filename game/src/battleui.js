@@ -77,9 +77,10 @@ export class BattleScreen {
   num(host, s, c = '') { const r = host.getBoundingClientRect(), e = el('div', { class: 'num ' + c }, s); e.style.left = r.left + r.width * (.35 + Math.random() * .2) + 'px'; e.style.top = r.top + r.height * .3 + 'px'; document.body.append(e); setTimeout(() => e.remove(), 900); }
   shout(s, g, i, n) { fx.shout(this.scene, s, g, i, n); }
   async transform() { if (this.busy || !this.B.startTransform()) return; this.busy = this.V.locked = true; rumble(260, .5); const d = this.lead ?? this.o.dresses[0]; this.bark(this.girl(dress(d).girl), 'transform', { at: .35, force: true }); await fx.transform({ dressId: d, src: girlImg(d), mode: this.tfs++ ? 'short' : 'full', word: t('transform') }); this.busy = this.V.locked = false; this.refresh(); if (this.B.finish) this.lastMove(); }
+  needAll() { this.caption(L('にじ色のタイルは、ぜんぶつなぐと、ことばになる', 'A rainbow word needs all of its tiles, in order'), 2600); }
   async cast(p) {
     if (this.busy) return; this.busy = this.V.locked = true; this.hint = null; this.V.glow = []; this.V.guide = null; const B = this.B; this.snap = this.freeze(); const cells = p.map(i => this.V.xy(i)), ev = B.cast(p); this.bubble.replaceChildren(); this.idle = 0;
-    if (ev[0]?.t === 'unravel') { play('cancel'); this.caption(L('にじ色のタイルは、ぜんぶつなぐと、ことばになる', 'A rainbow word needs all of its tiles, in order'), 2600); this.done1(); return; }
+    if (ev[0]?.t === 'unravel') { play('cancel'); this.needAll(); this.done1(); return; }
     const r = this.cv.getBoundingClientRect(), k = r.width / this.V.w, c = ev[0]; cells.forEach(([x, y], q) => fx.sparkle(r.left + x * k, r.top + y * k, COL[c.tiles[q].c]?.[0] || '#fff', 9)); play('cast'); this.cap?.remove();
     if (this.cocoon && c.look.spoken.length) { const k = this.cocoon; this.cocoon = null; setTimeout(() => { k.classList.add('burst'); const q = k.getBoundingClientRect(); fx.sparkle(q.left + q.width / 2, q.top + q.height / 2, '#fff', 50, { v: 2 }); setTimeout(() => k.remove(), 500); }, 420); }
     const L = c.look, aim = ev.find(e => e.foe != null)?.foe ?? 0, lastBig = L.spoken.filter(h => h.w.sig && h.w.dress).at(-1); let wait = 0;
