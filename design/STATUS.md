@@ -34,7 +34,7 @@
 - GitHub preview image: to upload (none set): media/github-social.jpg
 
 ## Bug check (2026-12-27)
-Three fresh reviewers (player, bug hunter, polish) at six sizes in both languages. No must-fix. Each finding is an issue on the repo; all fixed, one commit each, not yet published.
+Three fresh reviewers (player, bug hunter, polish) at six sizes in both languages. No must-fix. Each finding is an issue on the repo; all fixed, one commit each, published 2026-12-28.
 - #2 New game looked dead while loading, and a second press doubled the first line: fixed
 - #3 Hint glow and captions ignored a change from the pause menu: fixed
 - #4 Vibration off didn't stop battles or controller rumble: fixed
