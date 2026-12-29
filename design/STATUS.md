@@ -10,6 +10,9 @@
 7. `Make sure the bug reporting does cover the new repo. Why can't you check?` (it does: a test report arrived; its picture was fixed)
 8. `--bug-check`
 9. `Go ahead and file and fix whatever bugs you find.`
+10. `The Japanese was meant to be optional as the in-game puzzle text, but not everything. It wasn't like i18n, so changing the form to Japanese would be wrong, but now I'm worried it may be too Japanese?` (the bug form stays in English)
+11. `Story scenes can stay in Japanese if subtitled properly. It's fine to have Japanese text for style in places, as you noted with the logo, but somebody shouldn't have to read Japanese to play and understand the game.`
+12. `You can make the changes and publish, fix the trailer, walkthrough, etc. You don't have to show me first.`
 
 ## Settings
 - Platform: both. Target: web. 3D: no. Stop-motion: no. Scope: medium-large (story about an hour, plus an endless roguelike). The game is in `game/`.
@@ -57,4 +60,4 @@ Three fresh reviewers (player, bug hunter, polish) at six sizes in both language
 - #21 Tile words were tiny on big screens: fixed
 - #22 Stage 13 gave no advice: fixed
 
-Noticed, not changed: the bug form is in English in the Japanese game; the locked Dream Runway button doesn't say when it opens; Skip overlaps the info card in the finale on upright phones; the front enemy on stage 12 sits among the girls' skirts; Shijima's finale portrait shows her last dress early; How to play doesn't mention Transform for mouse and touch.
+Noticed, not changed: the locked Dream Runway button doesn't say when it opens; Skip overlaps the info card in the finale on upright phones; the front enemy on stage 12 sits among the girls' skirts; Shijima's finale portrait shows her last dress early; How to play doesn't mention Transform for mouse and touch.

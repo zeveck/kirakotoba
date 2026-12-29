@@ -147,3 +147,6 @@ body:has([data-screen=pause])>:is(.shout,.sweepbox,.num,#fx){visibility:hidden}
 .settings{grid-auto-rows:max-content}
 .aside .panel>.btns:last-child{background:#fff6ec;box-shadow:0 -10px 10px -2px #fff6ec}@media (max-width:480px) and (max-height:700px),(max-height:480px){.dcard{height:70px}.dcard img{height:108px}.aside .panel>.btns:last-child .btn{min-height:40px;padding-block:4px}}@media (max-width:480px) and (max-height:700px){.aside{max-height:58vh}}
 .strip.big{grid-area:auto!important}
+.gl{font-size:.74em;font-weight:700;opacity:.85;margin-left:4px}.wd.on .gl{opacity:1}
+.shout small{display:block;font-size:max(.3em,16px);text-align:center;line-height:1.1;-webkit-text-stroke:.2em var(--plum)}
+@media (max-width:600px){.strip:not(.big) .wd:not(.can):not(.on):not(.moment):not(.hint):not(.done) .gl{display:none}}

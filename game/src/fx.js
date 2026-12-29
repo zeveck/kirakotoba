@@ -73,7 +73,7 @@ let stopNow = null;
 /** The girl sweeps in, large, wearing the dress: over the spell, under the lettering, never off the scene. */
 function sweep(box, src) { const h = el('div', { class: 'sweepbox' }, el('img', { class: 'sweep', src, alt: '' })); Object.assign(h.style, { left: box.left + 'px', top: box.top + 'px', width: box.width + 'px', height: box.height + 'px' }); document.body.append(h); setTimeout(() => h.remove(), 1200 / fast.v); }
 /** A spoken word in big letters over everything. i of n: a medley's lines are stacked. */
-export function shout(scene, s, g, i = 0, n = 1) { const e = el('div', { class: 'shout' }, s), w = scene.getBoundingClientRect(); e.style.color = COL[g][0]; document.body.append(e); const z = parseFloat(getComputedStyle(e).fontSize) * Math.min(n > 1 ? .72 : 1, w.width * .94 / e.offsetWidth); e.style.fontSize = z + 'px'; e.style.left = w.left + w.width / 2 + 'px'; e.style.top = w.top + w.height * (n > 1 ? .5 : .74) + (i - (n - 1) / 2) * z * 1.25 + 'px'; setTimeout(() => e.remove(), 1150); }
+export function shout(scene, s, g, i = 0, n = 1, sub = '') { const e = el('div', { class: 'shout' }, s, sub && el('small', {}, sub)), w = scene.getBoundingClientRect(); e.style.color = COL[g][0]; document.body.append(e); const z = parseFloat(getComputedStyle(e).fontSize) * Math.min(n > 1 ? .72 : 1, w.width * .94 / e.offsetWidth); e.style.fontSize = z + 'px'; e.style.left = w.left + w.width / 2 + 'px'; e.style.top = w.top + w.height * (n > 1 ? .5 : .74) + (i - (n - 1) / 2) * z * 1.25 + 'px'; setTimeout(() => e.remove(), 1150); }
 /**
  * Play a spell. o: {w word, delay, from:{x,y}, foe: element, scene: element, src: dress picture, last: brings its girl in}. Returns seconds until it lands.
  */

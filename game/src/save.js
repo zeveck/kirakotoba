@@ -2,14 +2,14 @@
 import { STAGES, expFor, sparklesFor, levelAt } from '../data/stages.js'; import { STARTERS, dress } from '../data/words.js';
 const KEY = 'kirakotoba';
 const fresh = () => ({ v: 1, n: 0, started: false, stage: 1, done: {}, exp: 0, sparkles: 0, owned: [...STARTERS.slice(0, 3)], worn: ['rose', 'concerto', 'teaparty', 'sovereign'], party: [0, 1, 2], up: {}, acc: [], accOn: {}, dyes: {}, swatches: 4, trims: 1, tries: {}, shows: {}, seen: {}, free: 0, run: null, runs: 0, light: 0, runBosses: [], endless: false, finaleAt: 0,
-  set: { lang: null, tiles: null, captions: true, glow: true, music: .7, sfx: .8, voice: 1, muted: false, vibrate: true, shake: true, calm: matchMedia?.('(prefers-reduced-motion:reduce)').matches || false } });
+  set: { lang: null, tiles: null, aid: true, captions: true, glow: true, music: .7, sfx: .8, voice: 1, muted: false, vibrate: true, shake: true, calm: matchMedia?.('(prefers-reduced-motion:reduce)').matches || false } });
 export let S = fresh();
 /** Only what has the shape it should: a damaged save loses the damaged part, not the game. */
 const sound = (f, j) => Object.fromEntries(Object.entries(j).filter(([k, v]) => !(k in f) || f[k] === null || v != null && typeof v === typeof f[k] && Array.isArray(v) === Array.isArray(f[k])));
 const stored = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); return j?.v === 1 && j.n || 0; } catch { return 0; } };
 /** True once another tab has saved after this one: this tab must not write over it. */
 export const stale = () => stored() > (S.n || 0);
-export function loadSave() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j?.v === 1) { const f = fresh(); S = { ...f, ...sound(f, j), set: { ...f.set, ...sound(f.set, j.set || {}) } }; const ok = id => { try { return !!dress(id); } catch { return false; } }; S.owned = [...new Set([...f.owned, ...S.owned.filter(ok)])]; S.worn = f.worn.map((d, i) => ok(S.worn[i]) && dress(S.worn[i]).girl === i ? S.worn[i] : d); } } catch { } return S; }
+export function loadSave() { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j?.v === 1) { const f = fresh(); S = { ...f, ...sound(f, j), set: { ...f.set, ...sound(f.set, j.set || {}) } }; const ok = id => { try { return !!dress(id); } catch { return false; } }; S.owned = [...new Set([...f.owned, ...S.owned.filter(ok)])]; S.worn = f.worn.map((d, i) => ok(S.worn[i]) && dress(S.worn[i]).girl === i ? S.worn[i] : d); if (S.set.lang) { S.set.tiles ||= S.set.lang === 'ja' ? 'ja' : 'en'; S.set.lang = 'en'; } } } catch { } return S; }
 let warned = false; export function save() { try { if (stale()) { dispatchEvent(new Event('othertab')); return; } S.n = (S.n || 0) + 1; localStorage.setItem(KEY, JSON.stringify(S)); } catch { if (!warned) { warned = true; dispatchEvent(new Event('nosave')); } } }
 export function reset() { const s = S.set, n = S.n; S = fresh(); S.set = s; S.n = n; save(); return S; }
 export const level = () => levelAt(S.exp), finished = () => S.stage > 21;

@@ -1,6 +1,6 @@
 // The letter, echo, show and finale screens. Same frame as a battle: scene, bar, strip, board.
 import { BoardView, COL, showPart } from './boardview.js'; import { tile } from './board.js'; import { Letter } from './letter.js'; import { Echo, Show, Finale } from './stages2.js'; import { GIRLS, dress, CLOSE, HEARTS } from '../data/words.js';
-import { play, say, sayPart, hush, music, pack, preload } from './audio.js'; import { el, sleep } from './util.js'; import { t, tileLang, lang } from './i18n.js'; import { L } from './ui.js'; import * as fx from './fx.js'; import { girlImg } from './dye.js'; import { girlRow, icon, sentence, fitBubble } from './battleui.js'; import { girlName } from './text.js'; import { bgUrl } from './scenes.js';
+import { play, say, sayPart, hush, music, pack, preload } from './audio.js'; import { el, sleep } from './util.js'; import { t, tileLang, lang } from './i18n.js'; import { L } from './ui.js'; import * as fx from './fx.js'; import { girlImg } from './dye.js'; import { girlRow, icon, sentence, gloss, fitBubble } from './battleui.js'; import { girlName } from './text.js'; import { glossed, means } from './kana.js'; import { bgUrl } from './scenes.js';
 const PAUSE = '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>', scale = n => 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26][Math.min(11, n)] / 12);
 class Stage {
   constructor(root, o, done) { Object.assign(this, { root, o, done, live: true, busy: false, last: performance.now() }); }
@@ -15,12 +15,12 @@ class Stage {
   }
   resize() { const W = innerWidth, H = innerHeight, wide = W >= H, k = this.V.C / this.V.R; this.V.size(Math.floor(wide ? Math.min(W * .5, (H - 20) * Math.min(1.19, k * .98)) : Math.min(W - 8, 560, H * .5 * k))); }
   reader(T) { return T.c >= 0 && T.c < 4 ? T.c : 0; }
-  added(i, p) { const T = this.V.b[i]; play('chime', { rate: scale(p.length - 1), gain: .5 }); if (T.p) sayPart(GIRLS[this.reader(T)], tileLang(), T.p, { cut: true }); if (T.x === 'hush') this.caption(showPart(T.p)); if (this.o.vibrate) navigator.vibrate?.(8); this.spark(i, 5); this.look(); }
+  added(i, p) { const T = this.V.b[i]; play('chime', { rate: scale(p.length - 1), gain: .5 }); if (T.p) sayPart(GIRLS[this.reader(T)], tileLang(), T.p, { cut: true }); if (T.x === 'hush') this.caption(glossed(showPart(T.p))); if (this.o.vibrate) navigator.vibrate?.(8); this.spark(i, 5); this.look(); }
   at(i) { const r = this.cv.getBoundingClientRect(), [x, y] = this.V.xy(i); return [r.left + x * r.width / this.V.w, r.top + y * r.height / this.V.h]; }
   spark(i, n) { fx.sparkle(...this.at(i), COL[this.V.b[i].c]?.[0] || '#fff', n); }
   look() { const p = this.V.path; this.bubble.replaceChildren(); if (p.length) this.bubble.append(sentence(p.map(i => this.V.b[i].x === 'hush' ? '…' : this.V.b[i].p)) || '·', this.note?.(p) || ''); fitBubble(this.bubble); }
   caption(s, ms = 1400) { this.cap?.remove(); const c = this.cap = el('div', { class: 'say' }, s); this.scene.append(c); setTimeout(() => c.remove(), ms); document.getElementById('live').textContent = s; }
-  shout(s, g) { fx.shout(this.scene, s, g); }
+  shout(s, g) { fx.shout(this.scene, s, g, 0, 1, means(s)); }
   act(g) { const m = this.gi[this.o.dresses.findIndex(d => dress(d).girl === g)]; if (m) { m.classList.add('act'); setTimeout(() => m.classList.remove('act'), 700); } return m; }
   voice(w, o) { return say(`${GIRLS[w.g === 9 ? 0 : w.g]}-${tileLang()}`, w.heart ? `w:${w.id}:0` : w.dress ? `w:${w.id}:0` : `w:base:0`, o); }
   tool(label, fn, on = true) { const b = el('button', { class: 'btn small', onclick: () => { if (!this.busy) fn(); } }, label); b.disabled = !on; return b; }
@@ -40,7 +40,7 @@ export class LetterScreen extends Stage {
   draw(msg) {
     const G = this.G; this.V.laid = G.laid.map(l => l.path); this.V.b.forEach((t, i) => { t.c = this.L.g; }); G.laid.forEach((l, k) => l.path.forEach(i => { this.V.b[i].c = [3, 1, 2, 0].filter(c => c !== this.L.g)[k % 3]; }));
     const left = this.L.t.length - G.laid.reduce((a, l) => a + l.path.length, 0); this.info.replaceChildren(el('b', {}, el('span', {}, L('手紙', 'Letter')), el('span', { class: 'pill g' + this.L.g }, L(`あと${left}枚`, `${left} tiles left`))), el('div', { class: 'next' }, el('span', {}, msg || L('どのタイルも、どれかのことばになる', 'Every tile belongs to a word'))));
-    this.strip.replaceChildren(el('div', { class: 'row wrap' }, icon(this.L.g), this.L.words.map((w, k) => el('span', { class: 'wd can' + (G.laid.some(l => l.w === k) ? ' done' : '') }, sentence(w)))));
+    this.strip.replaceChildren(el('div', { class: 'row wrap' }, icon(this.L.g), this.L.words.map((w, k) => el('span', { class: 'wd can' + (G.laid.some(l => l.w === k) ? ' done' : '') }, sentence(w), gloss(sentence(w))))));
     this.us.replaceChildren(this.tool(L('もどす', 'Undo'), () => this.undo(), G.laid.length > 0), this.tool(L('はじめから', 'Reset'), () => { G.reset(); play('cancel'); this.draw(); }, G.laid.length > 0), this.tool(L('ヒント', 'Hint'), () => this.hint()));
   }
   undo() { if (this.G.undo()) { play('unpick'); this.draw(); } }
@@ -57,11 +57,11 @@ export class EchoScreen extends Stage {
   start() { this.hear(true); }
   draw() {
     const G = this.G, R = G.st.rounds; this.info.replaceChildren(el('b', {}, el('span', {}, L('こだま', 'Echo')), el('span', { class: 'pill g3' }, `${Math.min(G.round + 1, R.length)} / ${R.length}`)), el('div', { class: 'next' }, el('span', {}, L('聞こえたことばを、順番に', 'Weave what you hear, in order')), el('span', { class: 'lives', 'aria-label': L(`あと${3 - G.miss}回まちがえられる`, `${3 - G.miss} misses left`) }, [0, 1, 2].map(i => el('i', { class: i < 3 - G.miss ? 'on' : '' })))));
-    this.strip.replaceChildren(el('div', { class: 'row wrap' }, (G.over ? [] : G.ask).map((w, i) => el('span', { class: 'wd can slot' + (i === G.at ? ' now' : '') }, icon(w.g), i < G.at ? sentence(w.p) : w.p.map(() => el('i', { class: 'dot' }))))));
+    this.strip.replaceChildren(el('div', { class: 'row wrap' }, (G.over ? [] : G.ask).map((w, i) => el('span', { class: 'wd can slot' + (i === G.at ? ' now' : '') }, icon(w.g), i < G.at ? [sentence(w.p), gloss(sentence(w.p))] : w.p.map(() => el('i', { class: 'dot' }))))));
     this.us.replaceChildren(this.tool(L('もう一度聞く', 'Hear again'), () => this.again()));
   }
   again() { if (this.busy) return; this.G.replays++; this.hear(); }
-  async hear() { const G = this.G, r = G.round; this.set(true); await sleep(250); for (const w of G.ask.slice(G.at)) { await this.gate(); if (!this.live) return; const n = this.voice(w, { gain: 1 }); this.act(w.g); this.caption(`♪ ${sentence(w.p)}`, 2000); this.bot.src = 'assets/faces/botan-happy.webp'; await sleep(Math.max(1250, n * 1000 + 350)); } this.bot.src = 'assets/faces/botan-calm.webp'; if (this.live && r === G.round) this.set(false); }
+  async hear() { const G = this.G, r = G.round; this.set(true); await sleep(250); for (const w of G.ask.slice(G.at)) { await this.gate(); if (!this.live) return; const n = this.voice(w, { gain: 1 }); this.act(w.g); this.caption(`♪ ${glossed(sentence(w.p))}`, 2400); this.bot.src = 'assets/faces/botan-happy.webp'; await sleep(Math.max(1250, n * 1000 + 350)); } this.bot.src = 'assets/faces/botan-calm.webp'; if (this.live && r === G.round) this.set(false); }
   async cast(p) {
     const G = this.G, w = G.target, r = G.round, from = p.map(i => this.at(i)), ev = G.cast(p); this.bubble.replaceChildren(); this.set(true);
     if (ev[0].spoken.length) { play('cast'); this.voice(w, { at: .05 }); this.shout(sentence(w.p), w.g); from.forEach(([x, y]) => fx.sparkle(x, y, COL[w.g][0], 10)); const m = this.act(w.g); fx.spell({ w: { ...w, sig: false }, from: { x: from[0][0], y: from[0][1] }, foe: this.bot, scene: this.scene }); this.V.b = G.b; this.draw(); await sleep(900); }
@@ -76,7 +76,7 @@ export class ShowScreen extends Stage {
   draw(path = []) {
     const G = this.G, can = new Set(G.makeable().map(x => x.w.id)); this.info.replaceChildren(el('b', {}, el('span', {}, `${Math.floor(G.score)} / ${G.st.target}`), el('span', { class: 'pill g0' }, `${L('拍手', 'Applause')} ×${G.claps.toFixed(2).replace(/0$/, '')}`)), el('div', { class: 'bar goal' }, el('i', { style: `width:${Math.min(100, G.score / G.st.target * 100)}%` })), el('div', { class: 'next' }, el('span', { class: 'cd' }, G.max - G.casts), el('span', {}, G.last == null ? L('回のうちに目標へ', 'casts to reach the target') : L(`次は${girlName(G.last)}じゃない子で！`, `Anyone but ${girlName(G.last)} next!`))));
     const rows = new Map(); for (const w of G.words) { if (!rows.has(w.g)) rows.set(w.g, []); rows.get(w.g).push(w); } const spoke = path.length ? new Set(G.look(path).spoken.map(h => h.w.id)) : new Set();
-    this.strip.replaceChildren(...[...rows].map(([g, ws]) => el('div', { class: `row r${g}${g === G.last ? ' rest' : ''}` }, icon(g), ws.map(w => el('span', { class: 'wd' + (can.has(w.id) ? ' can' : '') + (spoke.has(w.id) ? ' hint' : '') }, sentence(w.p)))))); this.us.replaceChildren(el('div', { class: 'hp' }, L('拍手をあつめよう', 'Gather the applause')));
+    this.strip.replaceChildren(...[...rows].map(([g, ws]) => el('div', { class: `row r${g}${g === G.last ? ' rest' : ''}` }, icon(g), ws.map(w => el('span', { class: 'wd' + (can.has(w.id) ? ' can' : '') + (spoke.has(w.id) ? ' hint' : '') }, sentence(w.p), gloss(sentence(w.p))))))); this.us.replaceChildren(el('div', { class: 'hp' }, L('拍手をあつめよう', 'Gather the applause')));
   }
   async cast(p) {
     const G = this.G, c0 = G.claps, from = p.map(i => this.at(i)), ev = G.cast(p), k = ev[0].look; this.bubble.replaceChildren(); this.set(true); play('cast'); from.forEach(([x, y], q) => fx.sparkle(x, y, COL[ev[0].tiles[q].c][0], 10)); this.V.b = G.b;
@@ -88,7 +88,7 @@ export class ShowScreen extends Stage {
 export class FinaleScreen extends Stage {
   constructor(root, o, done) { super(root, o, done); this.G = new Finale({ lang: tileLang(), seed: o.seed }); this.frame({ cls: 'finale', bg: 'throne', side: el('div', { class: 'foe' }, this.her = el('img', { src: 'assets/enemies/shijima-boss-2.webp', alt: '' })) }); this.V.any = true; this.V.set(this.G.b); this.draw(); }
   async start() { this.set(true); await this.o.lines('intro'); if (this.live) this.set(false); }
-  draw() { const G = this.G; this.info.replaceChildren(el('b', {}, L('静寂の女王 シジマ', 'Shijima, the Quiet Queen')), el('div', { class: 'next' }, el('span', {}, G.last ? L('こたえよう', 'Answer her') : L('ことばを、渡そう。色は気にしないで', 'Give her the words. Colours don’t matter now')))); this.strip.replaceChildren(el('div', { class: 'row wrap' }, (G.last ? [G.last] : G.words).map(w => el('span', { class: 'wd' + (G.said.includes(w.id) ? ' done' : ' can moment') }, sentence(w.p))))); this.us.replaceChildren(el('div', { class: 'hp' }, '')); }
+  draw() { const G = this.G; this.info.replaceChildren(el('b', {}, L('静寂の女王 シジマ', 'Shijima, the Quiet Queen')), el('div', { class: 'next' }, el('span', {}, G.last ? L('こたえよう', 'Answer her') : L('ことばを、渡そう。色は気にしないで', 'Give her the words. Colours don’t matter now')))); this.strip.replaceChildren(el('div', { class: 'row wrap' }, (G.last ? [G.last] : G.words).map(w => el('span', { class: 'wd' + (G.said.includes(w.id) ? ' done' : ' can moment') }, sentence(w.p), gloss(sentence(w.p)))))); this.us.replaceChildren(el('div', { class: 'hp' }, '')); }
   async cast(p) {
     const G = this.G, from = this.at(p[0]), ev = G.cast(p); this.bubble.replaceChildren(); if (ev[0].t === 'unravel') { play('cancel'); return; } const w = ev[0].w; this.set(true); play('cast'); this.V.b = G.b; this.shout(sentence(w.p), 9); this.o.dresses.forEach((d, q) => say(`${GIRLS[dress(d).girl]}-${tileLang()}`, `w:${w.id}:0`, { at: .1 + q * .03, gain: .7 })); if (G.over) { this.draw(); music(null); }
     fx.spell({ w: { ...w, heart: 'x', g: 9 }, from: { x: from[0], y: from[1] }, foe: this.her, scene: this.scene }); await sleep(2100); await this.gate(); if (!this.live) return; if (G.over) return this.done('win'); this.draw(); await this.o.lines(w.id); if (!this.live) return;

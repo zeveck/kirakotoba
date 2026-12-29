@@ -1,5 +1,6 @@
-export const set = { lang: 'en', tiles: null };
-export const lang = () => set.lang, tileLang = () => set.tiles || set.lang;
+/** Everything to read is in English. `tiles` is the language of the puzzle words, and of every voice. */
+export const set = { lang: 'en', tiles: 'en', aid: true };
+export const lang = () => set.lang, tileLang = () => set.tiles || 'en';
 const T = {
   pause: ['ポーズ', 'Pause'], board: ['ことばの盤', 'Word board'], weak: ['弱点', 'Weak to'], g0: ['ハート', 'Heart'], g1: ['スター', 'Star'], g2: ['フラワー', 'Flower'], g3: ['ムーン', 'Moon'], medley: ['メドレー', 'Medley'],
   guard: ['ガード', 'Guard'], wounded: ['ほつれ中', 'Wounded'], transform: ['変身！', 'Transform!'], glamour: ['グラマー', 'Glamour'], dazzling: ['きらめき', 'Dazzling'], blocked: ['届かない', 'No effect'],

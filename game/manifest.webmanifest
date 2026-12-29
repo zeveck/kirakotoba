@@ -1,7 +1,7 @@
 {
  "name": "Kirakotoba",
  "short_name": "Kirakotoba",
- "description": "Draw a ribbon through spoken tiles, shout the spell it makes, and win back a town's stolen voices in outrageously ornate dresses. In English and Japanese.",
+ "description": "Draw a ribbon through spoken tiles, shout the spell it makes, and win back a town's stolen voices in outrageously ornate dresses. Puzzle words and voices in English or Japanese.",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",

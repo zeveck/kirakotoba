@@ -1,5 +1,5 @@
 // Draws the board on a canvas and turns drags, keys and buttons into ribbons.
-import { PEARL, RAINBOW, usable } from './board.js';
+import { PEARL, RAINBOW, usable } from './board.js'; import { aid, romaji } from './kana.js';
 export const COL = { 0: ['#ff9dbf', '#f26b9a', '#a32d5c'], 1: ['#ffe48f', '#f5c451', '#8a5d00'], 2: ['#98e8ca', '#58c9a3', '#14614a'], 3: ['#bfb1ff', '#8d78e0', '#3d2b8c'], [PEARL]: ['#ffffff', '#e9e1ee', '#8f83a3'], [RAINBOW]: ['#fff', '#ffd1ec', '#7a3d8a'], [-9]: ['#0000', '#0000', '#0000'] };
 const title = p => p.length > 1 && /[A-Z]/.test(p) ? p[0] + p.slice(1).toLowerCase() : p;
 export { title as showPart };
@@ -79,8 +79,8 @@ export class BoardView {
     g.restore();
   }
   label(t, halo) {
-    const { g, s } = this, h = s / 2, hush = t.x === 'hush', txt = hush ? '…' : title(t.p);
-    if (txt) { const one = [...txt].length === 1; let f = one ? s * .52 : Math.min(s * .3, Math.max(22, s * .24)); g.font = `900 ${f}px "Zen Maru Gothic", sans-serif`; let w = g.measureText(txt).width; const room = s - 5; if (w > room) { f = Math.max(12, f * room / w); g.font = `900 ${f}px "Zen Maru Gothic", sans-serif`; w = g.measureText(txt).width; } g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2b1b45'; g.save(); if (w > room) g.scale(Math.max(.88, room / w), 1); if (halo) { g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#ffffffd9'; g.strokeText(txt, 0, s * .06); } g.fillText(txt, 0, s * .06); g.restore(); if (this.aid && !hush) { g.font = '700 9px "Zen Maru Gothic", sans-serif'; g.fillText(this.aid(t), 0, h - 9); } }
+    const { g, s } = this, h = s / 2, hush = t.x === 'hush', txt = hush ? '…' : title(t.p), say = aid() && !hush ? romaji(t.p) : '', up = say ? -s * .05 : s * .06;
+    if (txt) { const one = [...txt].length === 1; let f = one ? s * (say ? .48 : .52) : Math.min(s * .3, Math.max(22, s * .24)); g.font = `900 ${f}px "Zen Maru Gothic", sans-serif`; let w = g.measureText(txt).width; const room = s - 5; if (w > room) { f = Math.max(12, f * room / w); g.font = `900 ${f}px "Zen Maru Gothic", sans-serif`; w = g.measureText(txt).width; } g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2b1b45'; g.save(); if (w > room) g.scale(Math.max(.88, room / w), 1); if (halo) { g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#ffffffd9'; g.strokeText(txt, 0, up); } g.fillText(txt, 0, up); if (say) { g.font = `700 ${Math.max(11, s * .19)}px "Zen Maru Gothic", sans-serif`; if (halo) g.strokeText(say, 0, h - s * .17); g.fillText(say, 0, h - s * .17); } g.restore(); }
   }
   knots(h, s) { const { g } = this; g.strokeStyle = '#2b1b45'; g.lineWidth = 2; for (let q = 0; q < 5; q++) { g.beginPath(); g.moveTo(-h + 3, -h + s * (.12 + q * .2)); g.bezierCurveTo(-h * .3, h * (q % 2 ? .9 : -.7), h * .3, -h * (q % 2 ? .8 : -.8), h - 3, -h + s * (.9 - q * .19)); g.stroke(); }
   }

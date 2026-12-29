@@ -4,7 +4,7 @@
 
 The three hundred bells of Suzunari have gone silent, and with them every good morning, sorry and thank you in town. Kotoha, who sews ridiculous dresses in secret, puts one on. You draw ribbons through tiles, the girls speak each part aloud as you touch it, and when the parts make a real word it becomes a spell, with roses, comets, swans or bees to match the dress.
 
-**[▶ Play Kirakotoba](https://kirakotoba.synapticnoise.com/)** in your browser, in English or Japanese. No install, works on desktop and on phones, and with a controller.
+**[▶ Play Kirakotoba](https://kirakotoba.synapticnoise.com/)** in your browser. It's all in English, and you can choose English or Japanese for the puzzle words and voices: every Japanese word shows how it sounds and what it means. No install, works on desktop and on phones, and with a controller.
 
 ![The title screen](media/screenshots/title.jpg)
 

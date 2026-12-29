@@ -2,13 +2,15 @@
 import { Battle } from './battle.js'; import { BoardView, badge, showPart, COL } from './boardview.js';
 import { findWord, findMedley, readable, PEARL, RAINBOW } from './board.js'; import { GIRLS, dress, CLOSE, HEARTS } from '../data/words.js';
 import { play, say, sayPart, hush, music, pack, preload, audio } from './audio.js'; import { el, sleep } from './util.js'; import { t, lang, tileLang, foeName } from './i18n.js'; import * as fx from './fx.js';
-import { girlImg } from './dye.js'; import { bgUrl } from './scenes.js'; import { tip, rainFx } from './text.js'; import { L } from './ui.js';
+import { girlImg } from './dye.js'; import { bgUrl } from './scenes.js'; import { tip, rainFx } from './text.js'; import { L } from './ui.js'; import { aid, means, glossed, romaji } from './kana.js';
 import { BARKS, BOSS } from '../data/story.js'; import { rumble } from './input.js';
 const bossOf = id => ({ 'boss-mannequin': 'mannequin', 'boss-tailor': 'tailor', 'boss-primadonna': 'primadonna', 'shijima-boss': 'shijima' })[id];
 export { girlImg };
 // A spell as a sentence: "Light the sky".
 const show = p => tileLang() === 'ja' ? p.join('') : p.map((x, i) => i && !/^I('M)?$/.test(x) ? x.toLowerCase() : showPart(x)).join(' ');
 export const sentence = p => show(p);
+/** What a Japanese word means, small, beside it. */
+export const gloss = s => aid() && means(s) ? el('small', { class: 'gl' }, means(s)) : '';
 export const icon = c => { const v = el('canvas', { width: 26, height: 26 }); v.style.cssText = 'width:13px;height:13px;flex:none'; const g = v.getContext('2d'); g.fillStyle = COL[c][2]; badge(c, g, 13, 13, 11); return v; };
 export class BattleScreen {
   constructor(root, stage, o, done) {
@@ -41,7 +43,7 @@ export class BattleScreen {
   added(i, p) {
     this.idle = 0; this.V.any = this.B.transform > 0; const T = this.B.b[i]; play('chime', { rate: 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26][Math.min(11, p.length - 1)] / 12), gain: .5 });
     if (T.p) sayPart(GIRLS[T.c === RAINBOW ? this.heartGirl() : T.c], tileLang(), T.p, { cut: true });
-    if (T.x === 'hush' && (this.o.captions !== false || audio.opts.muted)) this.caption(showPart(T.p)); if (this.o.vibrate) navigator.vibrate?.(8);
+    if (T.x === 'hush' && (this.o.captions !== false || audio.opts.muted)) this.caption(glossed(showPart(T.p))); if (this.o.vibrate) navigator.vibrate?.(8);
     const r = this.cv.getBoundingClientRect(), [x, y] = this.V.xy(i); fx.sparkle(r.left + x * r.width / this.V.w, r.top + y * r.height / this.V.h, COL[T.c][0], 5); this.look();
   }
   heartGirl() { return { ohayou: 0, gomenne: 1, arigatou: 2, okaeri: 0 }[this.B.heart?.id] ?? 0; }
@@ -54,7 +56,7 @@ export class BattleScreen {
     const B = this.B, can = new Set(B.makeable().map(x => x.w.id)), rows = new Map(), seq = path.map(i => B.b[i].p);
     for (const w of B.all()) { if (!rows.has(w.g)) rows.set(w.g, []); rows.get(w.g).push(w); }
     const L = path.length ? new Set(B.look(path).spoken.map(h => h.w.id)) : new Set();
-    this.strip.replaceChildren(...[...rows].map(([g, ws]) => el('div', { class: `row r${g}` }, icon(g), ws.map(w => { let lit = L.has(w.id) ? w.p.length : 0; if (!lit && path.length && (B.transform || B.b[path[0]].c === w.g)) for (let k = Math.min(w.p.length, seq.length); k && !lit; k--) if (w.p.slice(0, k).every((x, q) => seq[seq.length - k + q] === x)) lit = k; return el('span', { class: 'wd' + (can.has(w.id) ? ' can' : '') + (w.moment ? ' moment' : '') + (this.hint === w.id ? ' hint' : '') + (lit ? ' on' : '') }, (tileLang() === 'ja' ? w.p : sentence(w.p).split(' ')).map((x, k) => [k && tileLang() !== 'ja' ? ' ' : '', el('s', { class: k < lit ? 'lit' : '' }, tileLang() === 'ja' ? showPart(x) : x)])); }))));
+    this.strip.replaceChildren(...[...rows].map(([g, ws]) => el('div', { class: `row r${g}` }, icon(g), ws.map(w => { let lit = L.has(w.id) ? w.p.length : 0; if (!lit && path.length && (B.transform || B.b[path[0]].c === w.g)) for (let k = Math.min(w.p.length, seq.length); k && !lit; k--) if (w.p.slice(0, k).every((x, q) => seq[seq.length - k + q] === x)) lit = k; return el('span', { class: 'wd' + (can.has(w.id) ? ' can' : '') + (w.moment ? ' moment' : '') + (this.hint === w.id ? ' hint' : '') + (lit ? ' on' : '') }, (tileLang() === 'ja' ? w.p : sentence(w.p).split(' ')).map((x, k) => [k && tileLang() !== 'ja' ? ' ' : '', el('s', { class: k < lit ? 'lit' : '' }, tileLang() === 'ja' ? showPart(x) : x)]), gloss(sentence(w.p))); }))));
   }
   refresh() {
     const B = this.busy && this.snap ? this.snap : this.B, f = B.target() || B.foes[0], m = B.over ? null : B.move(), a = B.answer(), pc = Math.max(0, B.hp / B.max * 100);
@@ -69,13 +71,13 @@ export class BattleScreen {
   /** A shout from a girl or a boss, never on top of another one. */
   bark(set, kind, { gap = 5000, at = 0, force = false } = {}) {
     const l = set?.[kind], now = performance.now(); if (!l?.length || !force && now < (this.barkT || 0)) return 0; this.barkT = now + gap; this.barkN = (this.barkN || 0) + 1;
-    const k = l[this.barkN % l.length], d = say(`barks-${lang()}`, k.id, { at, gain: .9 }); if (this.o.captions !== false || audio.opts.muted || !d) this.caption(k[lang()], Math.max(1400, d * 1000 + 500)); return d;
+    const k = l[this.barkN % l.length], d = say(`barks-${tileLang()}`, k.id, { at, gain: .9 }); if (this.o.captions !== false || tileLang() === 'ja' || audio.opts.muted || !d) this.caption(k[lang()], Math.max(1400, d * 1000 + 500)); return d;
   }
   girl(g) { return BARKS[GIRLS[g ?? dress(this.lead ?? this.o.dresses[0]).girl]]; }
   anyGirl() { const d = this.o.dresses; return this.girl(dress(d[Math.random() * d.length | 0]).girl); }
   caption(s, ms = 1300) { this.cap?.remove(); const c = this.cap = el('div', { class: 'say' }, s); this.scene.append(c); clearTimeout(this.capT); this.capT = setTimeout(() => c.remove(), ms); document.getElementById('live').textContent = s; }
   num(host, s, c = '') { const r = host.getBoundingClientRect(), e = el('div', { class: 'num ' + c }, s); e.style.left = r.left + r.width * (.35 + Math.random() * .2) + 'px'; e.style.top = r.top + r.height * .3 + 'px'; document.body.append(e); setTimeout(() => e.remove(), 900); }
-  shout(s, g, i, n) { fx.shout(this.scene, s, g, i, n); }
+  shout(s, g, i, n) { fx.shout(this.scene, s, g, i, n, means(s)); }
   async transform() { if (this.busy || !this.B.startTransform()) return; this.busy = this.V.locked = true; rumble(260, .5); const d = this.lead ?? this.o.dresses[0]; this.bark(this.girl(dress(d).girl), 'transform', { at: .35, force: true }); await fx.transform({ dressId: d, src: girlImg(d), mode: this.tfs++ ? 'short' : 'full', word: t('transform') }); this.busy = this.V.locked = false; this.refresh(); if (this.B.finish) this.lastMove(); }
   needAll() { this.caption(L('にじ色のタイルは、ぜんぶつなぐと、ことばになる', 'A rainbow word needs all of its tiles, in order'), 2600); }
   async cast(p) {
@@ -108,13 +110,13 @@ export class BattleScreen {
       case 'enemy': { const b = bossOf(B.foes[e.foe]?.id); if (!(b && Math.random() < .5 && this.bark(BOSS[b], 'taunt', { gap: 12000 }))) this.caption(t('m_' + e.m)); } S.classList.add('hit'); await sleep(260); S.classList.remove('hit'); break;
       case 'blow': this.snap.hp = Math.max(0, this.snap.hp - e.n); this.refresh(); play(e.m === 'heavy' || e.m === 'charge' ? 'heavyblow' : 'enemyattack'); fx.shake(this.wrap); rumble(e.n > .3 ? 220 : 110, e.n > .3 ? .8 : .4); this.num(this.girls, '-' + Math.round(e.n * B.maxShown), 'us'); await sleep(260); if (!B.over) this.bark(this.anyGirl(), 'hurt', { gap: 8000 }); break;
       case 'trick': play({ hush: 'hush', tangle: 'tangle', hole: 'mothhole', shield: 'shieldup', spill: 'spill' }[e.m]); if (e.word) this.echo(e.word); await sleep(300); break;
-      case 'heart': { const h = HEARTS.find(x => x.id === e.id), s = sentence(h[tileLang()]); this.V.b = B.b; play('bellsmall'); B.b.forEach((q, i) => { if (q.c === RAINBOW) { const r = this.cv.getBoundingClientRect(), [x, y] = this.V.xy(i), k = r.width / this.V.w; fx.sparkle(r.left + x * k, r.top + y * k, '#fff', 14); } }); this.caption(L(`にじ色のことば「${s}」が来た！ ぜんぶつなぐと、${rainFx(h)}`, `A rainbow word: “${s}”. Weave it all and it ${rainFx(h)}!`), 5200); this.refresh(); break; }
+      case 'heart': { const h = HEARTS.find(x => x.id === e.id), s = glossed(sentence(h[tileLang()])); this.V.b = B.b; play('bellsmall'); B.b.forEach((q, i) => { if (q.c === RAINBOW) { const r = this.cv.getBoundingClientRect(), [x, y] = this.V.xy(i), k = r.width / this.V.w; fx.sparkle(r.left + x * k, r.top + y * k, '#fff', 14); } }); this.caption(L(`にじ色のことば「${s}」が来た！ ぜんぶつなぐと、${rainFx(h)}`, `A rainbow word: “${s}”. Weave it all and it ${rainFx(h)}!`), 5200); this.refresh(); break; }
       case 'heartgone': this.caption(L('にじ色のことばは、帰っていった', 'The rainbow word has gone'), 2200); break;
       case 'phase': this.fi[0].firstChild.src = 'assets/enemies/shijima-boss-2.webp'; play('bellgreat'); fx.flash(); await sleep(900); break;
       case 'ready': for (const i of e.changed) { const r = this.cv.getBoundingClientRect(), [x, y] = this.V.xy(i); fx.sparkle(r.left + x, r.top + y, '#fff', 6); } if (B.gauge >= 100 && !this.wasFull && !B.over) { play('gaugefull'); this.bark(this.girl(), 'ready', { gap: 6000 }); } this.wasFull = B.gauge >= 100; break;
     }
   }
-  echo(w = this.B.shieldWord()) { if (!w) return; say(`${GIRLS[w.g]}-${tileLang()}`, `w:${w.dress ? w.id : 'base'}:0`, { whisper: true, at: .3 }); this.caption(`♪ ${show(w.p)}`, 2200); }
+  echo(w = this.B.shieldWord()) { if (!w) return; say(`${GIRLS[w.g]}-${tileLang()}`, `w:${w.dress ? w.id : 'base'}:0`, { whisper: true, at: .3 }); this.caption(`♪ ${glossed(show(w.p))}`, 2600); }
   async finish() { const w = this.B.over === 'win'; music(null); play(w ? 'win' : 'lose'); await sleep(w ? 900 : 1100); await this.gate(); if (this.live) this.done(this.B); }
   tick(n) {
     if (!this.live) return; const dt = Math.min(.05, (n - this.last) / 1000); this.last = n; this.V.draw(dt);
