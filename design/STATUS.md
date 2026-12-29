@@ -61,3 +61,6 @@ Three fresh reviewers (player, bug hunter, polish) at six sizes in both language
 - #22 Stage 13 gave no advice: fixed
 
 Noticed, not changed: the locked Dream Runway button doesn't say when it opens; Skip overlaps the info card in the finale on upright phones; the front enemy on stage 12 sits among the girls' skirts; Shijima's finale portrait shows her last dress early; How to play doesn't mention Transform for mouse and touch.
+
+## All text in English (2026-12-29)
+The menus, story and tips are always in English. The first screen and Settings choose English or Japanese for the puzzle words and voices only. Japanese words show their sound and meaning, and Japanese voices have English subtitles. Old Japanese saves carry over as Japanese words with English text. Trailer, walkthrough, README, website and design updated to match.

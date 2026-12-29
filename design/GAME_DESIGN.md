@@ -12,7 +12,7 @@ Draw a ribbon through tiles and the girls speak each piece as you touch it: き,
 - Budget: $50, about $5 of it kept unspent for the end
 - Tools: imagegen2, nanogen, anim8gen, audiogen; playwright-cli; ffmpeg and Pillow (both installed)
 - Credit: Sarah Busche & Rich Conlan (Credits screen and README only)
-- Decisions: 2D; one language choice for the whole game; story voiced in both languages; captions on by default; **all heroines are 19, college students, in ornate and modest costumes**
+- Decisions: 2D; all text in English, with puzzle words and voices in English or Japanese; captions on by default; **all heroines are 19, college students, in ornate and modest costumes**
 
 ## The player's fantasy
 You're a shy student who becomes dazzling by saying things out loud, in a dress with far too many ribbons.
@@ -112,7 +112,7 @@ At most **6** tiles are blocked at once, hushed ones included; a trick blocks up
 - **Spill:** turns a row one colour (of a girl present). The row's parts are re-rolled from that girl's words.
 
 ## Words
-**One language choice,** English or 日本語, sets the text, the tiles and the voices together. The first launch asks, with the browser's language already picked, and has a "Can you hear this?" button that plays Kotoha. Settings has one small extra, **"Tiles and voices"**, for someone who wants the other language there; only then do tiles show a small reading aid (romaji under kana, kana under English).
+**Everything to read is in English** (changed 2026-12-29). The one choice, on the first launch and in Settings, is *Puzzle words and voices*: English or Japanese. Japanese words come with their sound under each tile and their meaning beside each word (Reading help, on by default), and the Japanese voices, story included, have English subtitles. Nobody has to read Japanese to play or follow the story; Japanese for style, like the logo, is fine. The Japanese interface and story text stay in the data, unused.
 
 One kana per tile. The same number of parts in both languages, and nesting in the same dresses, so strength is equal by construction. English parts have at most 6 letters outside the Heart Words. Base words are always known; each dress adds its two. The two languages' words are matched in mood and length: they're shouts, not translations of each other.
 

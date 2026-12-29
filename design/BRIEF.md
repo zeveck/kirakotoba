@@ -7,7 +7,7 @@
 ## What they asked for
 Firm:
 - [ ] "A magical girl puzzle game"
-- [ ] "support Japanese and English" (everything: text, tiles and voices)
+- [ ] "support Japanese and English" (puzzle words and voices; all reading text is in English)
 - [ ] "use voices saying words either to accentuate or incorporate into the puzzles" (we do both)
 - [ ] "cute anime girl"
 - [ ] "outrageously ornate outfits"
